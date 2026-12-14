@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Электронные книги к урокам</title>
+<meta name="description" content="Интерактивные электронные книги к урокам.">
+<meta name="theme-color" content="#312e81">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Roboto,"Noto Sans",Arial,sans-serif;color:#1e1b4b;line-height:1.5;
+  background:radial-gradient(circle at 10% 0%,#ccfbf1,transparent 45%),radial-gradient(circle at 100% 100%,#ede9fe,transparent 50%),#e0e7ff;min-height:100vh}
+header{background:linear-gradient(135deg,#312e81,#4338ca 50%,#0d9488);color:#fff;padding:clamp(22px,5vw,48px) 18px;text-align:center;position:relative;overflow:hidden}
+header h1{margin:.2em 0 .1em;font-size:clamp(1.7em,5vw,2.8em)}
+header p{margin:0;opacity:.92}
+.badge{display:inline-block;background:#f59e0b;color:#1e1b4b;font-weight:800;font-size:.78em;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:4px 14px}
+main{max-width:980px;margin:0 auto;padding:22px 14px 40px}
+h2{font-size:1.2em;color:#312e81;margin:.4em 0 12px}
+.books{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}
+.book{display:flex;gap:14px;align-items:center;text-decoration:none;color:inherit;background:#fff;border:2px solid #e0e7ff;border-radius:18px;padding:14px 16px;box-shadow:0 14px 34px -20px rgba(30,27,75,.5);transition:transform .15s,border-color .15s}
+.book:hover,.book:focus-visible{transform:translateY(-2px);border-color:#0d9488;outline:none}
+.book .n{flex:none;width:58px;height:70px;border-radius:8px 12px 12px 8px;display:grid;place-items:center;color:#fff;font-weight:900;font-size:1.4em;background:linear-gradient(135deg,#0d9488,#4338ca);border-left:5px solid rgba(255,255,255,.35)}
+.book small{display:block;color:#6b6a8f;font-weight:700;font-size:.8em}
+.book b{display:block;font-size:1.08em;line-height:1.25}
+.book .go{margin-left:auto;color:#4338ca;font-weight:900;font-size:1.3em}
+footer{text-align:center;color:#6b6a8f;font-size:.9em;padding:0 14px 28px}
+</style>
+</head>
+<body>
+<header>
+  <span class="badge">Электронные книги</span>
+  <h1>Электронные книги к урокам</h1>
+  <p>Интерактивные книги: теория, тренажёры, рабочий лист и тест. Открываются на телефоне, планшете, компьютере и интерактивной доске.</p>
+</header>
+<main>
+  <h2>Информатика</h2>
+  <div class="books">
+    <a class="book" href="informatika-11/urok-06/">
+      <span class="n">6</span>
+      <span><small>Информатика · 11 класс · 2 четверть</small><b>Информатика 11 класс · Урок 6 · Обход графа</b></span>
+      <span class="go">›</span>
+    </a>
+  </div>
+</main>
+<footer>Автор: Сагидуллина Надежда Юрьевна</footer>
+</body>
+</html>

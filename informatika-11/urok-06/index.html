@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Обход графа 1 · Информатика 11 класс · Электронная книга</title>
+<meta name="description" content="Интерактивная электронная книга: Информатика, 11 класс, 2 четверть, урок 6 «Обход графа 1» — алгоритмы BFS и DFS на Python.">
+<meta property="og:title" content="Обход графа 1 — алгоритмы BFS и DFS (Информатика, 11 класс)">
+<meta property="og:description" content="Электронная книга к уроку: теория, визуализатор, тренажёр, рабочий лист и тест.">
+<meta name="theme-color" content="#312e81">
+<script>
+/* =====================================================================
+   ★ НАСТРОЙКИ АВТОРА — заполните, и блок автора появится в книге.
+   Пока поля пустые, блок автора НЕ показывается.
+     name      — ФИО автора, например "Иванова Анна Сергеевна"
+     instagram — ссылка или ник, например "https://instagram.com/nick" или "nick"
+     whatsapp  — номер, например "+7 700 000 00 00" (8… тоже можно)
+   ===================================================================== */
+var AUTHOR = {
+    name: "Сагидуллина Надежда Юрьевна",
+    instagram: "https://www.instagram.com/skaibynadezhda/",  // подпись: @skaibynadezhda
+    whatsapp: "77760221292",                                 // подпись: +7 776 022 12 92
+    // QR-коды (inline SVG) для ссылок выше. Если ссылку/номер поменять, QR нужно пересоздать.
+    instagramQR: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" shape-rendering="crispEdges" role="img"><rect width="33" height="33" fill="#fff"/><path fill="#1e1b4b" d="M2,2h1v1h-1zM3,2h1v1h-1zM4,2h1v1h-1zM5,2h1v1h-1zM6,2h1v1h-1zM7,2h1v1h-1zM8,2h1v1h-1zM11,2h1v1h-1zM12,2h1v1h-1zM15,2h1v1h-1zM17,2h1v1h-1zM20,2h1v1h-1zM21,2h1v1h-1zM24,2h1v1h-1zM25,2h1v1h-1zM26,2h1v1h-1zM27,2h1v1h-1zM28,2h1v1h-1zM29,2h1v1h-1zM30,2h1v1h-1zM2,3h1v1h-1zM8,3h1v1h-1zM11,3h1v1h-1zM12,3h1v1h-1zM13,3h1v1h-1zM15,3h1v1h-1zM17,3h1v1h-1zM24,3h1v1h-1zM30,3h1v1h-1zM2,4h1v1h-1zM4,4h1v1h-1zM5,4h1v1h-1zM6,4h1v1h-1zM8,4h1v1h-1zM12,4h1v1h-1zM13,4h1v1h-1zM19,4h1v1h-1zM21,4h1v1h-1zM22,4h1v1h-1zM24,4h1v1h-1zM26,4h1v1h-1zM27,4h1v1h-1zM28,4h1v1h-1zM30,4h1v1h-1zM2,5h1v1h-1zM4,5h1v1h-1zM5,5h1v1h-1zM6,5h1v1h-1zM8,5h1v1h-1zM11,5h1v1h-1zM12,5h1v1h-1zM16,5h1v1h-1zM17,5h1v1h-1zM20,5h1v1h-1zM24,5h1v1h-1zM26,5h1v1h-1zM27,5h1v1h-1zM28,5h1v1h-1zM30,5h1v1h-1zM2,6h1v1h-1zM4,6h1v1h-1zM5,6h1v1h-1zM6,6h1v1h-1zM8,6h1v1h-1zM11,6h1v1h-1zM12,6h1v1h-1zM14,6h1v1h-1zM16,6h1v1h-1zM17,6h1v1h-1zM18,6h1v1h-1zM19,6h1v1h-1zM20,6h1v1h-1zM22,6h1v1h-1zM24,6h1v1h-1zM26,6h1v1h-1zM27,6h1v1h-1zM28,6h1v1h-1zM30,6h1v1h-1zM2,7h1v1h-1zM8,7h1v1h-1zM10,7h1v1h-1zM11,7h1v1h-1zM13,7h1v1h-1zM14,7h1v1h-1zM15,7h1v1h-1zM16,7h1v1h-1zM17,7h1v1h-1zM19,7h1v1h-1zM20,7h1v1h-1zM21,7h1v1h-1zM24,7h1v1h-1zM30,7h1v1h-1zM2,8h1v1h-1zM3,8h1v1h-1zM4,8h1v1h-1zM5,8h1v1h-1zM6,8h1v1h-1zM7,8h1v1h-1zM8,8h1v1h-1zM10,8h1v1h-1zM12,8h1v1h-1zM14,8h1v1h-1zM16,8h1v1h-1zM18,8h1v1h-1zM20,8h1v1h-1zM22,8h1v1h-1zM24,8h1v1h-1zM25,8h1v1h-1zM26,8h1v1h-1zM27,8h1v1h-1zM28,8h1v1h-1zM29,8h1v1h-1zM30,8h1v1h-1zM11,9h1v1h-1zM12,9h1v1h-1zM13,9h1v1h-1zM14,9h1v1h-1zM17,9h1v1h-1zM19,9h1v1h-1zM20,9h1v1h-1zM22,9h1v1h-1zM2,10h1v1h-1zM5,10h1v1h-1zM7,10h1v1h-1zM8,10h1v1h-1zM10,10h1v1h-1zM11,10h1v1h-1zM12,10h1v1h-1zM15,10h1v1h-1zM16,10h1v1h-1zM18,10h1v1h-1zM21,10h1v1h-1zM23,10h1v1h-1zM25,10h1v1h-1zM3,11h1v1h-1zM4,11h1v1h-1zM5,11h1v1h-1zM7,11h1v1h-1zM9,11h1v1h-1zM11,11h1v1h-1zM13,11h1v1h-1zM15,11h1v1h-1zM18,11h1v1h-1zM22,11h1v1h-1zM23,11h1v1h-1zM24,11h1v1h-1zM27,11h1v1h-1zM30,11h1v1h-1zM3,12h1v1h-1zM5,12h1v1h-1zM6,12h1v1h-1zM8,12h1v1h-1zM11,12h1v1h-1zM15,12h1v1h-1zM18,12h1v1h-1zM21,12h1v1h-1zM24,12h1v1h-1zM27,12h1v1h-1zM28,12h1v1h-1zM29,12h1v1h-1zM5,13h1v1h-1zM11,13h1v1h-1zM13,13h1v1h-1zM14,13h1v1h-1zM15,13h1v1h-1zM16,13h1v1h-1zM17,13h1v1h-1zM20,13h1v1h-1zM21,13h1v1h-1zM22,13h1v1h-1zM25,13h1v1h-1zM26,13h1v1h-1zM28,13h1v1h-1zM29,13h1v1h-1zM6,14h1v1h-1zM8,14h1v1h-1zM9,14h1v1h-1zM10,14h1v1h-1zM11,14h1v1h-1zM12,14h1v1h-1zM15,14h1v1h-1zM18,14h1v1h-1zM19,14h1v1h-1zM20,14h1v1h-1zM22,14h1v1h-1zM23,14h1v1h-1zM24,14h1v1h-1zM27,14h1v1h-1zM29,14h1v1h-1zM30,14h1v1h-1zM2,15h1v1h-1zM3,15h1v1h-1zM4,15h1v1h-1zM6,15h1v1h-1zM11,15h1v1h-1zM13,15h1v1h-1zM21,15h1v1h-1zM22,15h1v1h-1zM23,15h1v1h-1zM25,15h1v1h-1zM2,16h1v1h-1zM3,16h1v1h-1zM4,16h1v1h-1zM6,16h1v1h-1zM8,16h1v1h-1zM10,16h1v1h-1zM11,16h1v1h-1zM12,16h1v1h-1zM14,16h1v1h-1zM18,16h1v1h-1zM23,16h1v1h-1zM27,16h1v1h-1zM28,16h1v1h-1zM29,16h1v1h-1zM30,16h1v1h-1zM2,17h1v1h-1zM3,17h1v1h-1zM4,17h1v1h-1zM9,17h1v1h-1zM11,17h1v1h-1zM12,17h1v1h-1zM15,17h1v1h-1zM16,17h1v1h-1zM18,17h1v1h-1zM19,17h1v1h-1zM20,17h1v1h-1zM23,17h1v1h-1zM24,17h1v1h-1zM27,17h1v1h-1zM29,17h1v1h-1zM2,18h1v1h-1zM5,18h1v1h-1zM8,18h1v1h-1zM10,18h1v1h-1zM11,18h1v1h-1zM12,18h1v1h-1zM16,18h1v1h-1zM17,18h1v1h-1zM19,18h1v1h-1zM21,18h1v1h-1zM23,18h1v1h-1zM25,18h1v1h-1zM29,18h1v1h-1zM3,19h1v1h-1zM4,19h1v1h-1zM5,19h1v1h-1zM9,19h1v1h-1zM10,19h1v1h-1zM11,19h1v1h-1zM12,19h1v1h-1zM13,19h1v1h-1zM14,19h1v1h-1zM16,19h1v1h-1zM18,19h1v1h-1zM20,19h1v1h-1zM24,19h1v1h-1zM25,19h1v1h-1zM27,19h1v1h-1zM30,19h1v1h-1zM2,20h1v1h-1zM7,20h1v1h-1zM8,20h1v1h-1zM9,20h1v1h-1zM13,20h1v1h-1zM15,20h1v1h-1zM19,20h1v1h-1zM20,20h1v1h-1zM24,20h1v1h-1zM25,20h1v1h-1zM29,20h1v1h-1zM30,20h1v1h-1zM6,21h1v1h-1zM7,21h1v1h-1zM11,21h1v1h-1zM12,21h1v1h-1zM14,21h1v1h-1zM16,21h1v1h-1zM17,21h1v1h-1zM18,21h1v1h-1zM19,21h1v1h-1zM20,21h1v1h-1zM21,21h1v1h-1zM22,21h1v1h-1zM29,21h1v1h-1zM30,21h1v1h-1zM2,22h1v1h-1zM4,22h1v1h-1zM5,22h1v1h-1zM8,22h1v1h-1zM10,22h1v1h-1zM17,22h1v1h-1zM22,22h1v1h-1zM23,22h1v1h-1zM24,22h1v1h-1zM25,22h1v1h-1zM26,22h1v1h-1zM28,22h1v1h-1zM10,23h1v1h-1zM11,23h1v1h-1zM12,23h1v1h-1zM13,23h1v1h-1zM14,23h1v1h-1zM18,23h1v1h-1zM21,23h1v1h-1zM22,23h1v1h-1zM26,23h1v1h-1zM28,23h1v1h-1zM29,23h1v1h-1zM30,23h1v1h-1zM2,24h1v1h-1zM3,24h1v1h-1zM4,24h1v1h-1zM5,24h1v1h-1zM6,24h1v1h-1zM7,24h1v1h-1zM8,24h1v1h-1zM12,24h1v1h-1zM14,24h1v1h-1zM19,24h1v1h-1zM20,24h1v1h-1zM22,24h1v1h-1zM24,24h1v1h-1zM26,24h1v1h-1zM29,24h1v1h-1zM2,25h1v1h-1zM8,25h1v1h-1zM10,25h1v1h-1zM13,25h1v1h-1zM16,25h1v1h-1zM20,25h1v1h-1zM22,25h1v1h-1zM26,25h1v1h-1zM27,25h1v1h-1zM28,25h1v1h-1zM2,26h1v1h-1zM4,26h1v1h-1zM5,26h1v1h-1zM6,26h1v1h-1zM8,26h1v1h-1zM11,26h1v1h-1zM14,26h1v1h-1zM18,26h1v1h-1zM19,26h1v1h-1zM22,26h1v1h-1zM23,26h1v1h-1zM24,26h1v1h-1zM25,26h1v1h-1zM26,26h1v1h-1zM2,27h1v1h-1zM4,27h1v1h-1zM5,27h1v1h-1zM6,27h1v1h-1zM8,27h1v1h-1zM10,27h1v1h-1zM11,27h1v1h-1zM12,27h1v1h-1zM13,27h1v1h-1zM14,27h1v1h-1zM15,27h1v1h-1zM19,27h1v1h-1zM21,27h1v1h-1zM24,27h1v1h-1zM26,27h1v1h-1zM27,27h1v1h-1zM28,27h1v1h-1zM29,27h1v1h-1zM2,28h1v1h-1zM4,28h1v1h-1zM5,28h1v1h-1zM6,28h1v1h-1zM8,28h1v1h-1zM12,28h1v1h-1zM15,28h1v1h-1zM16,28h1v1h-1zM19,28h1v1h-1zM20,28h1v1h-1zM23,28h1v1h-1zM26,28h1v1h-1zM27,28h1v1h-1zM28,28h1v1h-1zM30,28h1v1h-1zM2,29h1v1h-1zM8,29h1v1h-1zM13,29h1v1h-1zM16,29h1v1h-1zM17,29h1v1h-1zM19,29h1v1h-1zM20,29h1v1h-1zM21,29h1v1h-1zM22,29h1v1h-1zM26,29h1v1h-1zM29,29h1v1h-1zM2,30h1v1h-1zM3,30h1v1h-1zM4,30h1v1h-1zM5,30h1v1h-1zM6,30h1v1h-1zM7,30h1v1h-1zM8,30h1v1h-1zM10,30h1v1h-1zM13,30h1v1h-1zM16,30h1v1h-1zM17,30h1v1h-1zM19,30h1v1h-1zM22,30h1v1h-1zM25,30h1v1h-1zM26,30h1v1h-1zM29,30h1v1h-1z"/></svg>`,
+    whatsappQR: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29" shape-rendering="crispEdges" role="img"><rect width="29" height="29" fill="#fff"/><path fill="#1e1b4b" d="M2,2h1v1h-1zM3,2h1v1h-1zM4,2h1v1h-1zM5,2h1v1h-1zM6,2h1v1h-1zM7,2h1v1h-1zM8,2h1v1h-1zM11,2h1v1h-1zM12,2h1v1h-1zM14,2h1v1h-1zM16,2h1v1h-1zM20,2h1v1h-1zM21,2h1v1h-1zM22,2h1v1h-1zM23,2h1v1h-1zM24,2h1v1h-1zM25,2h1v1h-1zM26,2h1v1h-1zM2,3h1v1h-1zM8,3h1v1h-1zM12,3h1v1h-1zM13,3h1v1h-1zM15,3h1v1h-1zM16,3h1v1h-1zM17,3h1v1h-1zM18,3h1v1h-1zM20,3h1v1h-1zM26,3h1v1h-1zM2,4h1v1h-1zM4,4h1v1h-1zM5,4h1v1h-1zM6,4h1v1h-1zM8,4h1v1h-1zM10,4h1v1h-1zM13,4h1v1h-1zM18,4h1v1h-1zM20,4h1v1h-1zM22,4h1v1h-1zM23,4h1v1h-1zM24,4h1v1h-1zM26,4h1v1h-1zM2,5h1v1h-1zM4,5h1v1h-1zM5,5h1v1h-1zM6,5h1v1h-1zM8,5h1v1h-1zM10,5h1v1h-1zM11,5h1v1h-1zM12,5h1v1h-1zM13,5h1v1h-1zM15,5h1v1h-1zM17,5h1v1h-1zM18,5h1v1h-1zM20,5h1v1h-1zM22,5h1v1h-1zM23,5h1v1h-1zM24,5h1v1h-1zM26,5h1v1h-1zM2,6h1v1h-1zM4,6h1v1h-1zM5,6h1v1h-1zM6,6h1v1h-1zM8,6h1v1h-1zM10,6h1v1h-1zM14,6h1v1h-1zM16,6h1v1h-1zM20,6h1v1h-1zM22,6h1v1h-1zM23,6h1v1h-1zM24,6h1v1h-1zM26,6h1v1h-1zM2,7h1v1h-1zM8,7h1v1h-1zM10,7h1v1h-1zM11,7h1v1h-1zM14,7h1v1h-1zM17,7h1v1h-1zM18,7h1v1h-1zM20,7h1v1h-1zM26,7h1v1h-1zM2,8h1v1h-1zM3,8h1v1h-1zM4,8h1v1h-1zM5,8h1v1h-1zM6,8h1v1h-1zM7,8h1v1h-1zM8,8h1v1h-1zM10,8h1v1h-1zM12,8h1v1h-1zM14,8h1v1h-1zM16,8h1v1h-1zM18,8h1v1h-1zM20,8h1v1h-1zM21,8h1v1h-1zM22,8h1v1h-1zM23,8h1v1h-1zM24,8h1v1h-1zM25,8h1v1h-1zM26,8h1v1h-1zM10,9h1v1h-1zM12,9h1v1h-1zM18,9h1v1h-1zM2,10h1v1h-1zM4,10h1v1h-1zM5,10h1v1h-1zM6,10h1v1h-1zM7,10h1v1h-1zM8,10h1v1h-1zM13,10h1v1h-1zM15,10h1v1h-1zM17,10h1v1h-1zM18,10h1v1h-1zM20,10h1v1h-1zM21,10h1v1h-1zM22,10h1v1h-1zM23,10h1v1h-1zM24,10h1v1h-1zM2,11h1v1h-1zM4,11h1v1h-1zM5,11h1v1h-1zM6,11h1v1h-1zM7,11h1v1h-1zM10,11h1v1h-1zM11,11h1v1h-1zM14,11h1v1h-1zM16,11h1v1h-1zM21,11h1v1h-1zM25,11h1v1h-1zM2,12h1v1h-1zM3,12h1v1h-1zM4,12h1v1h-1zM5,12h1v1h-1zM7,12h1v1h-1zM8,12h1v1h-1zM11,12h1v1h-1zM12,12h1v1h-1zM13,12h1v1h-1zM15,12h1v1h-1zM17,12h1v1h-1zM18,12h1v1h-1zM20,12h1v1h-1zM21,12h1v1h-1zM22,12h1v1h-1zM23,12h1v1h-1zM25,12h1v1h-1zM26,12h1v1h-1zM2,13h1v1h-1zM4,13h1v1h-1zM5,13h1v1h-1zM6,13h1v1h-1zM7,13h1v1h-1zM10,13h1v1h-1zM12,13h1v1h-1zM18,13h1v1h-1zM19,13h1v1h-1zM20,13h1v1h-1zM21,13h1v1h-1zM26,13h1v1h-1zM2,14h1v1h-1zM5,14h1v1h-1zM8,14h1v1h-1zM9,14h1v1h-1zM10,14h1v1h-1zM12,14h1v1h-1zM14,14h1v1h-1zM15,14h1v1h-1zM17,14h1v1h-1zM18,14h1v1h-1zM20,14h1v1h-1zM21,14h1v1h-1zM22,14h1v1h-1zM24,14h1v1h-1zM25,14h1v1h-1zM26,14h1v1h-1zM2,15h1v1h-1zM3,15h1v1h-1zM5,15h1v1h-1zM7,15h1v1h-1zM9,15h1v1h-1zM10,15h1v1h-1zM11,15h1v1h-1zM16,15h1v1h-1zM21,15h1v1h-1zM23,15h1v1h-1zM25,15h1v1h-1zM2,16h1v1h-1zM4,16h1v1h-1zM6,16h1v1h-1zM8,16h1v1h-1zM10,16h1v1h-1zM13,16h1v1h-1zM14,16h1v1h-1zM15,16h1v1h-1zM17,16h1v1h-1zM18,16h1v1h-1zM19,16h1v1h-1zM21,16h1v1h-1zM22,16h1v1h-1zM23,16h1v1h-1zM25,16h1v1h-1zM26,16h1v1h-1zM2,17h1v1h-1zM4,17h1v1h-1zM7,17h1v1h-1zM9,17h1v1h-1zM12,17h1v1h-1zM13,17h1v1h-1zM18,17h1v1h-1zM21,17h1v1h-1zM22,17h1v1h-1zM26,17h1v1h-1zM2,18h1v1h-1zM6,18h1v1h-1zM7,18h1v1h-1zM8,18h1v1h-1zM9,18h1v1h-1zM10,18h1v1h-1zM12,18h1v1h-1zM13,18h1v1h-1zM14,18h1v1h-1zM15,18h1v1h-1zM18,18h1v1h-1zM19,18h1v1h-1zM20,18h1v1h-1zM21,18h1v1h-1zM22,18h1v1h-1zM24,18h1v1h-1zM10,19h1v1h-1zM11,19h1v1h-1zM12,19h1v1h-1zM14,19h1v1h-1zM16,19h1v1h-1zM17,19h1v1h-1zM18,19h1v1h-1zM22,19h1v1h-1zM23,19h1v1h-1zM2,20h1v1h-1zM3,20h1v1h-1zM4,20h1v1h-1zM5,20h1v1h-1zM6,20h1v1h-1zM7,20h1v1h-1zM8,20h1v1h-1zM11,20h1v1h-1zM14,20h1v1h-1zM18,20h1v1h-1zM20,20h1v1h-1zM22,20h1v1h-1zM24,20h1v1h-1zM25,20h1v1h-1zM26,20h1v1h-1zM2,21h1v1h-1zM8,21h1v1h-1zM10,21h1v1h-1zM11,21h1v1h-1zM13,21h1v1h-1zM14,21h1v1h-1zM16,21h1v1h-1zM17,21h1v1h-1zM18,21h1v1h-1zM22,21h1v1h-1zM23,21h1v1h-1zM25,21h1v1h-1zM26,21h1v1h-1zM2,22h1v1h-1zM4,22h1v1h-1zM5,22h1v1h-1zM6,22h1v1h-1zM8,22h1v1h-1zM10,22h1v1h-1zM11,22h1v1h-1zM15,22h1v1h-1zM17,22h1v1h-1zM18,22h1v1h-1zM19,22h1v1h-1zM20,22h1v1h-1zM21,22h1v1h-1zM22,22h1v1h-1zM24,22h1v1h-1zM2,23h1v1h-1zM4,23h1v1h-1zM5,23h1v1h-1zM6,23h1v1h-1zM8,23h1v1h-1zM10,23h1v1h-1zM11,23h1v1h-1zM13,23h1v1h-1zM14,23h1v1h-1zM16,23h1v1h-1zM19,23h1v1h-1zM20,23h1v1h-1zM22,23h1v1h-1zM23,23h1v1h-1zM24,23h1v1h-1zM25,23h1v1h-1zM26,23h1v1h-1zM2,24h1v1h-1zM4,24h1v1h-1zM5,24h1v1h-1zM6,24h1v1h-1zM8,24h1v1h-1zM10,24h1v1h-1zM15,24h1v1h-1zM23,24h1v1h-1zM24,24h1v1h-1zM26,24h1v1h-1zM2,25h1v1h-1zM8,25h1v1h-1zM11,25h1v1h-1zM12,25h1v1h-1zM14,25h1v1h-1zM17,25h1v1h-1zM18,25h1v1h-1zM19,25h1v1h-1zM21,25h1v1h-1zM22,25h1v1h-1zM23,25h1v1h-1zM26,25h1v1h-1zM2,26h1v1h-1zM3,26h1v1h-1zM4,26h1v1h-1zM5,26h1v1h-1zM6,26h1v1h-1zM7,26h1v1h-1zM8,26h1v1h-1zM10,26h1v1h-1zM13,26h1v1h-1zM15,26h1v1h-1zM19,26h1v1h-1zM20,26h1v1h-1zM21,26h1v1h-1zM22,26h1v1h-1zM23,26h1v1h-1zM24,26h1v1h-1zM25,26h1v1h-1zM26,26h1v1h-1z"/></svg>`
+  };
+</script>
+<style>
+:root{
+  --ink:#1e1b4b; --ink2:#3f3d6b; --muted:#6b6a8f;
+  --indigo:#4338ca; --indigo-d:#312e81; --indigo-l:#e0e7ff;
+  --teal:#0d9488; --teal-d:#0f766e; --teal-l:#ccfbf1;
+  --coral:#ea580c; --coral-d:#c2410c; --coral-l:#ffedd5;
+  --amber:#f59e0b; --amber-l:#fef3c7; --green:#16a34a; --green-l:#dcfce7; --red:#dc2626; --red-l:#fee2e2;
+  --paper:#ffffff; --bg1:#e0e7ff; --bg2:#ccfbf1;
+  --r:18px; --fs:clamp(15px, 0.55vw + 12.5px, 20px);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+body{font-family:"Segoe UI",Roboto,"Noto Sans","Helvetica Neue",Arial,sans-serif;font-size:var(--fs);line-height:1.5;color:var(--ink);
+  background:radial-gradient(circle at 10% 0%,var(--bg2),transparent 45%),radial-gradient(circle at 100% 100%,#ede9fe,transparent 50%),var(--bg1);
+  -webkit-text-size-adjust:100%;}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+#app{display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);height:100vh;height:100dvh;width:100%;}
+.topbar,.bottombar{display:flex;align-items:center;gap:8px;padding:8px max(10px,env(safe-area-inset-left));background:rgba(49,46,129,.96);color:#fff;z-index:5}
+.topbar .ttl{flex:1;min-width:0;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.92em}
+.topbar .ttl small{font-weight:400;opacity:.75}
+.tbtn{border:0;background:rgba(255,255,255,.14);color:#fff;border-radius:12px;padding:8px 12px;min-height:42px;min-width:42px;display:inline-flex;align-items:center;gap:6px;font-size:.9em;font-weight:600}
+.tbtn:hover{background:rgba(255,255,255,.26)} .tbtn:focus-visible{outline:3px solid var(--amber)}
+.tbtn.on{background:var(--amber);color:var(--ink)}
+.tbtn svg{width:20px;height:20px;flex:none}
+.bottombar{padding-bottom:max(8px,env(safe-area-inset-bottom))}
+.navbtn{border:0;background:var(--amber);color:var(--ink);font-weight:800;border-radius:14px;min-height:46px;padding:0 18px;display:inline-flex;align-items:center;gap:6px}
+.navbtn:disabled{opacity:.35;cursor:default}
+.prog{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
+.prog .bar{width:100%;max-width:520px;height:6px;border-radius:9px;background:rgba(255,255,255,.2);overflow:hidden}
+.prog .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal-l),var(--amber));transition:width .3s}
+.prog span{font-size:.85em;opacity:.9;white-space:nowrap}
+#stage{position:relative;overflow:hidden;min-height:0}
+.page{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;display:none;padding:18px 14px 28px;perspective:1600px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.page.active{display:block}
+.sheet{position:relative;max-width:1000px;margin:0 auto;background:var(--paper);border-radius:var(--r);box-shadow:0 18px 50px -18px rgba(30,27,75,.45),0 2px 6px rgba(30,27,75,.08);padding:clamp(16px,3.2vw,40px);transform-origin:left center;min-height:calc(100% - 4px)}
+.sheet::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:10px;border-radius:0 8px 8px 0;background:linear-gradient(180deg,var(--teal),var(--indigo))}
+.in-next{animation:flipNext .55s cubic-bezier(.2,.7,.2,1)}
+.in-prev{animation:flipPrev .55s cubic-bezier(.2,.7,.2,1)}
+@keyframes flipNext{from{transform:rotateY(-28deg) translateX(60px);opacity:.15}to{transform:none;opacity:1}}
+@keyframes flipPrev{from{transform:rotateY(22deg) translateX(-60px);opacity:.15;transform-origin:right center}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.in-next,.in-prev{animation:none}}
+.pnum{position:absolute;right:16px;bottom:10px;font-size:.75em;color:var(--muted)}
+/* typography */
+h1,h2,h3{line-height:1.2;margin:.2em 0 .5em}
+h2.ph{display:flex;align-items:center;gap:12px;font-size:1.55em;color:var(--indigo-d);margin-top:0}
+h2.ph .ico{flex:none;width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:linear-gradient(135deg,var(--teal),var(--indigo));color:#fff;font-size:.9em;box-shadow:0 6px 16px -6px var(--indigo)}
+h2.ph .ico svg{width:30px;height:30px}
+h3{font-size:1.15em;color:var(--indigo)}
+p{margin:.45em 0 .8em}
+.lead{font-size:1.08em;color:var(--ink2)}
+.kicker{display:inline-block;font-size:.78em;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--teal-d);background:var(--teal-l);border-radius:999px;padding:3px 12px;margin-bottom:6px}
+.muted{color:var(--muted)}
+b.t{color:var(--teal-d)} b.c{color:var(--coral-d)} b.i{color:var(--indigo)}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr))}
+.card{border-radius:16px;padding:14px 16px;background:#f8fafc;border:2px solid #e2e8f0}
+.card h3{margin-top:0}
+.card.t{background:linear-gradient(180deg,#f0fdfa,#fff);border-color:#99f6e4}
+.card.c{background:linear-gradient(180deg,#fff7ed,#fff);border-color:#fed7aa}
+.card.i{background:linear-gradient(180deg,#eef2ff,#fff);border-color:#c7d2fe}
+.card.a{background:linear-gradient(180deg,#fffbeb,#fff);border-color:#fde68a}
+.card .em{font-size:1.9em;line-height:1}
+.callout{border-radius:16px;padding:12px 16px 12px 58px;position:relative;margin:14px 0;border:2px solid}
+.callout::before{position:absolute;left:12px;top:10px;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:900;color:#fff}
+.callout.rem{background:var(--amber-l);border-color:#fcd34d}
+.callout.rem::before{content:"!";background:var(--amber)}
+.callout.imp{background:var(--coral-l);border-color:#fdba74}
+.callout.imp::before{content:"★";background:var(--coral)}
+.callout.tip{background:var(--teal-l);border-color:#5eead4}
+.callout.tip::before{content:"i";background:var(--teal)}
+.callout b.h{display:block;text-transform:uppercase;letter-spacing:.06em;font-size:.85em;margin-bottom:2px}
+ul.nice{padding-left:0;list-style:none;margin:.4em 0}
+ul.nice li{position:relative;padding-left:30px;margin:.35em 0}
+ul.nice li::before{content:"";position:absolute;left:4px;top:.45em;width:14px;height:14px;border-radius:5px;background:linear-gradient(135deg,var(--teal),var(--indigo))}
+ol.steps{counter-reset:s;list-style:none;padding:0;margin:.4em 0}
+ol.steps li{counter-increment:s;position:relative;padding-left:44px;margin:.55em 0;min-height:32px}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:-1px;width:32px;height:32px;border-radius:50%;background:var(--indigo);color:#fff;display:grid;place-items:center;font-weight:800;font-size:.9em}
+ol.steps.t li::before{background:var(--teal)} ol.steps.c li::before{background:var(--coral)}
+.tblwrap{overflow-x:auto;margin:10px 0;border-radius:14px;border:2px solid #e2e8f0}
+table.tb{border-collapse:collapse;width:100%;min-width:100%;font-size:.92em}
+table.tb th,table.tb td{padding:9px 12px;border-bottom:1px solid #e2e8f0;text-align:left;vertical-align:top}
+table.tb th{background:var(--indigo-d);color:#fff;font-weight:700}
+table.tb th.t{background:var(--teal)} table.tb th.c{background:var(--coral)}
+table.tb tr:nth-child(even) td{background:#f8fafc}
+table.tb td:first-child{font-weight:700;color:var(--ink2)}
+table.tb.center td,table.tb.center th{text-align:center}
+.code{position:relative;background:#0f172a;color:#e2e8f0;border-radius:14px;margin:10px 0;overflow:hidden}
+.code .bar{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#1e293b;font-size:.78em;color:#94a3b8}
+.code .bar i{width:10px;height:10px;border-radius:50%;background:#f87171;display:inline-block} .code .bar i+i{background:#fbbf24} .code .bar i+i+i{background:#34d399}
+.code .bar span{flex:1}
+.code .bar button{border:0;background:#334155;color:#e2e8f0;border-radius:8px;padding:4px 10px;font-size:1em}
+.code pre{margin:0;padding:12px 14px;overflow-x:auto;font-family:ui-monospace,"Cascadia Code",Consolas,"DejaVu Sans Mono",monospace;font-size:clamp(12.5px,.8em,17px);line-height:1.55;tab-size:4}
+.tk-k{color:#c084fc;font-weight:600}.tk-s{color:#86efac}.tk-c{color:#94a3b8;font-style:italic}.tk-n{color:#fca5a5}.tk-b{color:#67e8f9}.tk-f{color:#fcd34d}
+code.inl{font-family:ui-monospace,Consolas,monospace;background:var(--indigo-l);color:var(--indigo-d);padding:1px 6px;border-radius:6px;font-size:.92em}
+.out{font-family:ui-monospace,Consolas,monospace;background:#ecfdf5;border:2px dashed #6ee7b7;border-radius:12px;padding:8px 12px;font-size:.9em;overflow-x:auto}
+svg.fig{width:100%;height:auto;display:block}
+.figbox{background:#f8fafc;border:2px solid #e2e8f0;border-radius:16px;padding:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 12px;font-weight:700;font-size:.85em}
+.pill.t{background:var(--teal-l);color:var(--teal-d)} .pill.c{background:var(--coral-l);color:var(--coral-d)} .pill.i{background:var(--indigo-l);color:var(--indigo-d)} .pill.a{background:var(--amber-l);color:#92400e}
+.seq{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.seq span{min-width:36px;height:36px;padding:0 8px;border-radius:10px;display:grid;place-items:center;font-weight:800;background:var(--indigo-l);color:var(--indigo-d)}
+.seq.t span{background:var(--teal);color:#fff} .seq.c span{background:var(--coral);color:#fff}
+.seq em{font-style:normal;color:var(--muted)}
+/* divider pages */
+.divider .sheet{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;color:#fff;background:linear-gradient(135deg,var(--indigo-d),var(--indigo) 55%,var(--teal));overflow:hidden;min-height:calc(100% - 4px)}
+.divider .sheet::before{display:none}
+.divider h1{font-size:clamp(2em,6vw,3.6em);margin:.1em 0 .3em;position:relative;z-index:1}
+.divider p{font-size:1.1em;max-width:560px;opacity:.95;position:relative;z-index:1}
+.divider .bgsvg{position:absolute;right:-40px;bottom:-30px;width:min(70%,520px);opacity:.35}
+.divider .kicker{background:rgba(255,255,255,.18);color:#fff;position:relative;z-index:1}
+/* cover */
+.cover .sheet{padding:0;overflow:hidden}
+.cover .sheet::before{display:none}
+.cv-top{background:linear-gradient(135deg,var(--indigo-d),var(--indigo) 50%,var(--teal));color:#fff;padding:clamp(18px,4vw,44px);position:relative;overflow:hidden}
+.cv-top h1{font-size:clamp(2.1em,7vw,4em);margin:.15em 0 .1em;letter-spacing:-.01em;position:relative;z-index:1}
+.cv-top .sub{font-size:1.2em;opacity:.95;position:relative;z-index:1}
+.cv-top .kicker{background:var(--amber);color:var(--ink);position:relative;z-index:1}
+.cv-top svg.net{position:absolute;right:-30px;top:-10px;width:min(62%,500px);opacity:.55}
+.cv-chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;padding:clamp(14px,3vw,30px)}
+.cv-chip{background:#f8fafc;border:2px solid #e2e8f0;border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center}
+.cv-chip .n{flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--indigo-l);color:var(--indigo-d);font-weight:900}
+.cv-chip small{display:block;color:var(--muted);font-size:.75em;text-transform:uppercase;letter-spacing:.05em}
+.cv-chip b{display:block;line-height:1.2;overflow-wrap:anywhere}.cv-chip>div{min-width:0}
+.cv-bottom{padding:0 clamp(14px,3vw,30px) clamp(18px,3vw,30px)}
+.startbtn{border:0;background:linear-gradient(135deg,var(--amber),#fb923c);color:var(--ink);font-weight:900;font-size:1.05em;border-radius:16px;padding:14px 26px;box-shadow:0 10px 24px -10px var(--coral)}
+/* author */
+.author{display:none;margin-top:16px;border:2px solid #c7d2fe;background:linear-gradient(135deg,#eef2ff,#f0fdfa);border-radius:18px;padding:14px 16px}
+.author.show{display:block}
+.author .head{display:flex;align-items:center;gap:12px}
+.author .av{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--teal),var(--indigo));color:#fff;font-weight:900;font-size:1.2em;flex:none}
+.author .nm{flex:1;min-width:0} .author .nm small{display:block;color:var(--muted);font-size:.78em;text-transform:uppercase;letter-spacing:.05em}
+.author .nm b{display:block;font-size:1.05em;line-height:1.25}
+.author .ct{margin:12px 0 8px;font-weight:800;color:var(--indigo-d);display:flex;align-items:center;gap:8px}
+.author .ct::before,.author .ct::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,transparent,#c7d2fe);border-radius:2px}
+.author .ct::after{background:linear-gradient(90deg,#c7d2fe,transparent)}
+.author .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.author .ci{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.author a.btn-c{display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;font-weight:700;border-radius:12px;padding:9px 12px;color:#fff;min-height:44px;width:100%;font-size:.9em;line-height:1.2}
+.author a.btn-c svg{width:1.15em;height:1.15em;flex:none}
+.author a.ig{background:linear-gradient(45deg,#f59e0b,#e11d48,#7c3aed)} .author a.wa{background:#16a34a}
+.author a.aqr{display:block;width:124px;max-width:100%;aspect-ratio:1;background:#fff;border-radius:12px;padding:5px;box-shadow:0 0 0 2px #c7d2fe}
+.author a.aqr svg{display:block;width:100%;height:100%}
+.author .ql{font-size:.8em;font-weight:700;color:var(--muted)}
+@media (max-width:420px){.author a.aqr{width:112px}}
+/* interactive */
+.btn{border:0;border-radius:12px;padding:10px 16px;min-height:44px;font-weight:700;background:var(--indigo);color:#fff;display:inline-flex;align-items:center;gap:6px;margin:4px 6px 4px 0}
+.btn:hover{filter:brightness(1.1)} .btn:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.btn.t{background:var(--teal)} .btn.c{background:var(--coral)} .btn.ghost{background:#fff;color:var(--indigo);border:2px solid var(--indigo)} .btn.a{background:var(--amber);color:var(--ink)}
+.btn:disabled{opacity:.45;cursor:default}
+.seg{display:inline-flex;border-radius:14px;overflow:hidden;border:2px solid var(--indigo)}
+.seg button{border:0;background:#fff;color:var(--indigo);padding:8px 16px;min-height:42px;font-weight:800}
+.seg button.on{background:var(--indigo);color:#fff}
+.seg button.on.t{background:var(--teal)} .seg button.on.c{background:var(--coral)}
+input.txt,select.sel,textarea.ta{border:2px solid #cbd5e1;border-radius:12px;padding:8px 12px;background:#fff;min-height:44px;max-width:100%}
+input.txt:focus,select.sel:focus,textarea.ta:focus{outline:none;border-color:var(--indigo);box-shadow:0 0 0 4px var(--indigo-l)}
+textarea.ta{width:100%;min-height:70px;resize:vertical}
+input.txt.ok,select.sel.ok{border-color:var(--green);background:var(--green-l)} input.txt.bad,select.sel.bad{border-color:var(--red);background:var(--red-l)}
+.fb{margin-top:8px;border-radius:12px;padding:8px 12px;font-weight:600;display:none}
+.fb.show{display:block} .fb.ok{background:var(--green-l);color:#166534} .fb.bad{background:var(--red-l);color:#991b1b} .fb.info{background:var(--indigo-l);color:var(--indigo-d)}
+.ans{display:none;margin-top:8px;border-left:5px solid var(--teal);background:#f0fdfa;border-radius:0 12px 12px 0;padding:8px 12px}
+.ans.show{display:block}
+.q{border:2px solid #e2e8f0;border-radius:16px;padding:12px 14px;margin:12px 0;background:#fff}
+.q .qt{font-weight:700;margin-bottom:8px}
+.q .qn{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--indigo);color:#fff;font-size:.85em;margin-right:8px}
+.opts{display:grid;gap:8px}
+.opt{display:flex;align-items:flex-start;gap:10px;text-align:left;border:2px solid #e2e8f0;background:#f8fafc;border-radius:12px;padding:10px 12px;min-height:44px;width:100%}
+.opt:hover{border-color:var(--indigo)}
+.opt .mk{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:#fff;border:2px solid #cbd5e1;font-weight:800;font-size:.8em}
+.opt.sel{border-color:var(--indigo);background:var(--indigo-l)}
+.opt.right{border-color:var(--green);background:var(--green-l)} .opt.right .mk{background:var(--green);border-color:var(--green);color:#fff}
+.opt.wrong{border-color:var(--red);background:var(--red-l)} .opt.wrong .mk{background:var(--red);border-color:var(--red);color:#fff}
+.opt[disabled]{cursor:default}
+.gap{display:inline-block;margin:2px 2px}
+.gap select{min-height:38px;padding:4px 8px;border-radius:10px}
+.fill{line-height:2.3}
+.score{font-size:1.2em;font-weight:800;border-radius:16px;padding:14px 16px;text-align:center;background:linear-gradient(135deg,var(--teal-l),var(--indigo-l))}
+.task-h{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0 8px}
+.task-h .tag{background:var(--amber);color:var(--ink);font-weight:900;border-radius:10px;padding:4px 12px;text-transform:uppercase;font-size:.85em;letter-spacing:.04em}
+.task-h .pts{margin-left:auto}
+.desc{background:#f8fafc;border:2px dashed #cbd5e1;border-radius:12px;padding:8px 12px;font-size:.9em;margin-top:10px}
+.desc b{color:var(--indigo)}
+.rowcards{display:grid;gap:10px}
+.rowcard{border:2px solid #e2e8f0;border-radius:14px;padding:10px 12px}
+.rowcard>b{display:block;margin-bottom:6px;color:var(--indigo-d)}
+.rowcard .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px}
+.rowcard label{font-size:.8em;font-weight:800;display:block;margin-bottom:2px}
+.rowcard label.t{color:var(--teal-d)} .rowcard label.c{color:var(--coral-d)}
+/* visualizer */
+.viz{display:grid;gap:14px;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+@media (max-width:760px){.viz{grid-template-columns:1fr}}
+.viz svg{touch-action:manipulation}
+.vctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.ds{display:flex;gap:6px;flex-wrap:wrap;min-height:48px;align-items:center;padding:8px;border-radius:12px;background:#f8fafc;border:2px dashed #cbd5e1}
+.ds span{flex:none;min-width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-weight:900;color:#fff;background:var(--indigo);animation:pop .25s}
+@keyframes pop{from{transform:scale(.4)}to{transform:none}}
+.ds.stack{flex-direction:column-reverse;align-items:flex-start}
+.ds em{color:var(--muted);font-style:normal;font-size:.9em}
+.vmsg{background:var(--indigo-l);border-radius:12px;padding:10px 12px;min-height:66px;font-weight:600;color:var(--indigo-d)}
+.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:.82em;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:4px}
+/* toc */
+#toc{position:fixed;inset:0;z-index:20;background:rgba(15,12,50,.55);display:flex;justify-content:flex-start}
+#toc[hidden]{display:none}
+#toc .panel{background:#fff;width:min(100%,760px);height:100%;overflow-y:auto;padding:16px;box-shadow:10px 0 40px rgba(0,0,0,.3)}
+#toc .ph2{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+#toc .ph2 h2{margin:0;color:var(--indigo-d)}
+#toc .closeb{border:0;background:var(--indigo-l);border-radius:12px;min-width:44px;min-height:44px;font-size:1.2em;font-weight:900;color:var(--indigo-d)}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.thumb{border:2px solid #e2e8f0;border-radius:14px;background:#f8fafc;padding:0;text-align:left;overflow:hidden;display:flex;flex-direction:column}
+.thumb .tv{height:62px;display:grid;place-items:center;color:#fff;font-weight:900;font-size:1.5em;background:linear-gradient(135deg,var(--indigo),var(--teal))}
+.thumb .tv.sec-t{background:linear-gradient(135deg,var(--teal-d),#14b8a6)} .thumb .tv.sec-p{background:linear-gradient(135deg,var(--coral-d),var(--amber))} .thumb .tv.sec-c{background:linear-gradient(135deg,var(--indigo-d),#7c3aed)}
+.thumb .tl{padding:6px 10px;font-size:.78em;line-height:1.3;font-weight:600}
+.thumb .tl small{display:block;color:var(--muted);font-weight:700}
+.thumb.cur{border-color:var(--amber);box-shadow:0 0 0 3px var(--amber-l)}
+/* carpet */
+.carpet{display:grid;grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:4px;padding:12px;border-radius:14px;background:#7f1d1d;border:6px double #fbbf24;min-height:120px}
+.carpet .tile{aspect-ratio:1;border-radius:6px;animation:pop .3s}.carpet .tile svg{width:100%;height:100%;display:block}
+.carpet .empty{color:#fde68a;grid-column:1/-1;text-align:center;align-self:center;font-weight:600}
+.orn{display:flex;gap:12px;align-items:center;text-align:left;border:2px solid #e2e8f0;background:#fff;border-radius:16px;padding:10px 12px;width:100%;min-height:64px}
+.orn svg{width:52px;height:52px;flex:none}
+.orn:hover{border-color:var(--indigo)}
+@media (max-width:520px){
+  .tbtn span.lbl{display:none}
+  .navbtn span{display:none}
+  .page{padding:10px 8px 24px}
+  h2.ph{font-size:1.3em} h2.ph .ico{width:44px;height:44px}
+  .callout{padding-left:52px}
+}
+@media print{#app{display:block;height:auto} html,body{overflow:visible} .topbar,.bottombar,#toc{display:none} .page{display:block;position:static;page-break-after:always} }
+</style>
+</head>
+<body>
+<div id="app">
+<header class="topbar">
+  <button class="tbtn" id="btnToc" aria-label="Содержание"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span class="lbl">Содержание</span></button>
+  <div class="ttl">Обход графа 1 <small>· Информатика, 11 класс</small></div>
+  <button class="tbtn" id="btnTts" aria-label="Читать вслух"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><span class="lbl">Читать вслух</span></button>
+  <button class="tbtn" id="btnFs" aria-label="Во весь экран"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</header>
+<main id="stage">
+
+<!-- ============ 1. ОБЛОЖКА ============ -->
+<section class="page cover" data-title="Обложка" data-ico="📘" data-sec="c"><div class="sheet">
+  <div class="cv-top">
+    <svg class="net" viewBox="0 0 400 300" aria-hidden="true">
+      <g stroke="#a5f3fc" stroke-width="3" opacity=".9"><line x1="200" y1="40" x2="110" y2="120"/><line x1="200" y1="40" x2="300" y2="110"/><line x1="110" y1="120" x2="60" y2="220"/><line x1="110" y1="120" x2="180" y2="210"/><line x1="300" y1="110" x2="300" y2="210"/><line x1="180" y1="210" x2="300" y2="210"/><line x1="300" y1="210" x2="370" y2="270"/></g>
+      <g stroke="#fdba74" stroke-width="5" stroke-dasharray="10 8"><line x1="110" y1="120" x2="60" y2="220"/><line x1="200" y1="40" x2="110" y2="120"/></g>
+      <g fill="#fff"><circle cx="200" cy="40" r="18"/><circle cx="110" cy="120" r="18"/><circle cx="300" cy="110" r="18"/><circle cx="60" cy="220" r="18"/><circle cx="180" cy="210" r="18"/><circle cx="300" cy="210" r="18"/><circle cx="370" cy="270" r="16"/></g>
+      <g fill="none" stroke="#5eead4" stroke-width="3" opacity=".8"><circle cx="200" cy="40" r="40"/><circle cx="200" cy="40" r="80"/><circle cx="200" cy="40" r="125"/></g>
+    </svg>
+    <span class="kicker">Электронная книга к уроку</span>
+    <h1>Обход графа 1</h1>
+    <div class="sub">Алгоритмы <b>BFS</b> и <b>DFS</b> на Python</div>
+  </div>
+  <div class="cv-chips">
+    <div class="cv-chip"><span class="n">💻</span><div><small>Предмет</small><b>Информатика</b></div></div>
+    <div class="cv-chip"><span class="n">11</span><div><small>Класс</small><b>11 класс (ОГН)</b></div></div>
+    <div class="cv-chip"><span class="n">II</span><div><small>Четверть</small><b>2 четверть</b></div></div>
+    <div class="cv-chip"><span class="n">2</span><div><small>Раздел</small><b>Алгоритмы на графах (Python)</b></div></div>
+    <div class="cv-chip"><span class="n">6</span><div><small>Урок</small><b>Урок 6</b></div></div>
+  </div>
+  <div class="cv-bottom">
+    <p class="muted" style="margin-top:0">Листайте страницы кнопками ◀ ▶, свайпом или стрелками клавиатуры. Все задания проверяются прямо в книге.</p>
+    <button class="startbtn" data-go="2">Начать урок ▶</button>
+    <div class="author" data-author></div>
+  </div>
+</div></section>
+
+<!-- ============ 2. ЦЕЛИ ============ -->
+<section class="page" data-title="Цели урока" data-ico="🎯" data-sec="c"><div class="sheet">
+  <h2 class="ph"><span class="ico">🎯</span>Цели урока</h2>
+  <div class="card i">
+    <span class="pill i">Цель обучения · 11.2.2.2</span>
+    <p class="lead" style="margin-bottom:0">Анализировать эффективность алгоритмов обхода графа (BFS и DFS) и выбирать оптимальный метод для решения конкретных практических задач.</p>
+  </div>
+  <h3 style="margin-top:18px">Цели урока — сегодня мы:</h3>
+  <ol class="steps t">
+    <li>Сформируем представление об алгоритмах обхода графа <b>BFS</b> и <b>DFS</b>.</li>
+    <li>Объясним принципы их работы и используемые структуры данных — <b>очередь</b> и <b>стек</b>.</li>
+    <li>Сравним основные характеристики алгоритмов.</li>
+    <li>Определим области их практического применения.</li>
+    <li>Закрепим знания, выполнив задания рабочего листа.</li>
+  </ol>
+  <div class="card a" style="display:flex;gap:14px;align-items:center;margin-top:14px">
+    <svg viewBox="0 0 100 100" width="76" height="76" style="flex:none" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#fde68a" stroke="#b45309" stroke-width="4"/><circle cx="50" cy="50" r="18" fill="#fff7ed" stroke="#b45309" stroke-width="4"/><g stroke="#b45309" stroke-width="4"><line x1="36" y1="38" x2="64" y2="62"/><line x1="64" y1="38" x2="36" y2="62"/><line x1="50" y1="32" x2="50" y2="68"/><line x1="32" y1="50" x2="68" y2="50"/></g><g stroke="#0d9488" stroke-width="3"><line x1="50" y1="6" x2="50" y2="32"/><line x1="94" y1="50" x2="68" y2="50"/><line x1="50" y1="94" x2="50" y2="68"/><line x1="6" y1="50" x2="32" y2="50"/><line x1="19" y1="19" x2="37" y2="37"/><line x1="81" y1="19" x2="63" y2="37"/><line x1="19" y1="81" x2="37" y2="63"/><line x1="81" y1="81" x2="63" y2="63"/></g></svg>
+    <div><span class="pill a">Ценность урока</span><h3 style="margin:.3em 0">«Единство и солидарность»</h3>
+    <p style="margin:0">Под шаныраком все жерди сходятся в одном круге — так и граф держится на связях между вершинами. Работаем дружно: уважаем мнение друг друга, помогаем и поддерживаем. Вклад каждого важен для общего успеха класса.</p></div>
+  </div>
+</div></section>
+
+<!-- ============ 3. ЗАЧЕМ ============ -->
+<section class="page" data-title="Зачем мне это знать?" data-ico="🤔" data-sec="c"><div class="sheet">
+  <h2 class="ph"><span class="ico">🤔</span>Зачем мне это знать?</h2>
+  <p class="lead">Обход графа работает «под капотом» у сервисов, которыми ты пользуешься каждый день.</p>
+  <div class="grid g2">
+    <div class="card t"><div class="em">🗺️</div><h3>Навигаторы</h3><p>Перекрёстки — вершины, улицы — рёбра. Поиск в ширину находит маршрут с наименьшим числом пересадок или поворотов.</p></div>
+    <div class="card i"><div class="em">👥</div><h3>Социальные сети</h3><p>«Возможно, вы знакомы»: BFS ищет друзей ваших друзей — людей на расстоянии 2 «рукопожатий».</p></div>
+    <div class="card c"><div class="em">🧩</div><h3>Лабиринты и игры</h3><p>DFS проходит лабиринт «до упора» с возвратами, а BFS находит самый короткий выход. Так двигаются персонажи в играх.</p></div>
+    <div class="card a"><div class="em">🕷️</div><h3>Поисковые роботы</h3><p>Веб-краулер переходит по ссылкам со страницы на страницу — это обход огромного графа интернета.</p></div>
+  </div>
+  <div class="callout tip"><b class="h">Ещё примеры</b>Проверка, связана ли компьютерная сеть; поиск циклов; порядок установки пакетов (pip); распространение «волны» в задачах на клетчатом поле.</div>
+</div></section>
+
+<!-- ============ 4. ПОДГОТОВКА К СОР ============ -->
+<section class="page" data-title="Подготовка к СОР" data-ico="📝" data-sec="c"><div class="sheet">
+  <h2 class="ph"><span class="ico">📝</span>Подготовка к СОР</h2>
+  <p class="lead">Раздел «Алгоритмы на графах (Python)». После этого урока ты сможешь:</p>
+  <div class="grid g2">
+    <div class="card t"><h3>✅ Знать</h3><ul class="nice"><li>что такое обход графа и зачем отмечать посещённые вершины;</li><li>полные названия BFS и DFS;</li><li>что такое очередь (FIFO) и стек (LIFO).</li></ul></div>
+    <div class="card i"><h3>✅ Уметь</h3><ul class="nice"><li>выписывать порядок обхода графа BFS и DFS;</li><li>показывать содержимое очереди и стека на каждом шаге;</li><li>читать и писать код BFS и DFS на Python.</li></ul></div>
+    <div class="card c"><h3>✅ Анализировать</h3><ul class="nice"><li>сравнивать алгоритмы: сложность O(V + E), память, кратчайший путь;</li><li>выбирать оптимальный алгоритм для практической задачи.</li></ul></div>
+  </div>
+  <div class="callout rem"><b class="h">План работы с книгой</b>Теория → визуализатор → «Проверь, что запомнилось» → тренажёр → рабочий лист (уровни A и B) → тест → рефлексия → домашнее задание.</div>
+</div></section>
+
+<!-- ============ 5. ТЕОРИЯ: РАЗДЕЛИТЕЛЬ ============ -->
+<section class="page divider" data-title="Теоретическая часть" data-ico="📚" data-sec="t"><div class="sheet">
+  <svg class="bgsvg" viewBox="0 0 300 300" aria-hidden="true"><g stroke="#fff" stroke-width="4"><line x1="150" y1="40" x2="70" y2="130"/><line x1="150" y1="40" x2="230" y2="130"/><line x1="70" y1="130" x2="40" y2="240"/><line x1="70" y1="130" x2="130" y2="240"/><line x1="230" y1="130" x2="200" y2="240"/><line x1="230" y1="130" x2="270" y2="240"/></g><g fill="#fff"><circle cx="150" cy="40" r="20"/><circle cx="70" cy="130" r="20"/><circle cx="230" cy="130" r="20"/><circle cx="40" cy="240" r="20"/><circle cx="130" cy="240" r="20"/><circle cx="200" cy="240" r="20"/><circle cx="270" cy="240" r="20"/></g></svg>
+  <span class="kicker">Часть 1</span>
+  <h1>Теоретическая часть</h1>
+  <p>Графы, их представление в Python, поиск в ширину (BFS) и поиск в глубину (DFS), очередь и стек, сравнение алгоритмов.</p>
+</div></section>
+
+<!-- ============ 6. ГРАФ: НАПОМИНАНИЕ ============ -->
+<section class="page" data-title="Граф: вспомним главное" data-ico="🕸️" data-sec="t"><div class="sheet">
+  <h2 class="ph"><span class="ico">🕸️</span>Граф: вспомним главное</h2>
+  <div class="grid g2">
+    <div>
+      <p><b class="i">Граф</b> — это набор <b>вершин</b> (узлов) и <b>рёбер</b> (связей между ними). Записывают так: G = (V, E), где V — вершины, E — рёбра.</p>
+      <ul class="nice">
+        <li><b>Смежные вершины</b> — соединены ребром.</li>
+        <li><b>Степень вершины</b> — число рёбер, выходящих из неё.</li>
+        <li><b>Путь</b> — последовательность вершин, соединённых рёбрами.</li>
+        <li><b>Цикл</b> — путь, который возвращается в начальную вершину.</li>
+        <li><b>Невзвешенный граф</b> — у рёбер нет «цены», длина пути = число рёбер.</li>
+      </ul>
+    </div>
+    <div class="figbox"><div data-graph="G" data-show="plain"></div>
+      <p class="muted" style="margin:4px 8px;font-size:.85em">Наш пример: 7 вершин (A–G) и 7 рёбер. Есть цикл A–B–E–F–C–A.</p></div>
+  </div>
+  <div class="grid g3" style="margin-top:8px">
+    <div class="card i"><b>Неориентированный</b><br>ребро работает в обе стороны: дружба A — B.</div>
+    <div class="card t"><b>Ориентированный</b><br>рёбра-стрелки: подписка A → B.</div>
+    <div class="card a"><b>Взвешенный</b><br>у рёбер есть веса: расстояние, время, цена.</div>
+  </div>
+</div></section>
+
+<!-- ============ 7. ЧТО ТАКОЕ ОБХОД ============ -->
+<section class="page" data-title="Что такое обход графа" data-ico="🚶" data-sec="t"><div class="sheet">
+  <h2 class="ph"><span class="ico">🚶</span>Что такое обход графа?</h2>
+  <div class="card i"><p class="lead" style="margin:0"><b>Обход графа</b> — это последовательное <b>посещение</b> всех вершин графа по определённому алгоритму. Обход начинается с выбранной <b>начальной</b> вершины.</p></div>
+  <div class="grid g3" style="margin-top:14px">
+    <div class="card t"><div class="em">①</div><h3>Старт</h3><p>Выбираем начальную вершину и отмечаем её.</p></div>
+    <div class="card a"><div class="em">②</div><h3>Отметка</h3><p>Каждую вершину отмечаем как <b>посещённую</b>, чтобы не зайти в неё повторно и не «зациклиться».</p></div>
+    <div class="card c"><div class="em">③</div><h3>Правило</h3><p>Порядок, в котором берём соседей, задаёт алгоритм: <b>в ширину</b> или <b>в глубину</b>.</p></div>
+  </div>
+  <div class="grid g2" style="margin-top:14px">
+    <div class="card t"><span class="pill t">BFS</span><h3>Breadth-First Search</h3><p style="margin:0">Поиск <b>в ширину</b>: сначала все ближайшие вершины, затем следующий уровень. Структура — <b>очередь</b>.</p></div>
+    <div class="card c"><span class="pill c">DFS</span><h3>Depth-First Search</h3><p style="margin:0">Поиск <b>в глубину</b>: идём по одной ветви до конца, потом возвращаемся. Структура — <b>стек</b> (или рекурсия).</p></div>
+  </div>
+  <div class="callout imp"><b class="h">Важно!</b>Без множества <code class="inl">visited</code> в графе с циклом обход никогда не закончится: A → B → E → F → C → A → B → …</div>
+</div></section>
+
+<!-- ============ 8. ПРЕДСТАВЛЕНИЕ ГРАФА ============ -->
+<section class="page" data-title="Граф в Python" data-ico="🐍" data-sec="t"><div class="sheet">
+  <h2 class="ph"><span class="ico">🐍</span>Как хранить граф в Python</h2>
+  <div class="grid g2">
+    <div>
+      <h3>1. Список смежности (словарь)</h3>
+      <p>Для каждой вершины храним список её соседей. Экономно: память O(V + E). <b>Чаще всего используют именно его.</b></p>
+      <div class="code"><div class="bar"><i></i><i></i><i></i><span>graph.py</span><button data-copy>Копировать</button></div><pre class="py">graph = {
+    'A': ['B', 'C'],
+    'B': ['A', 'D', 'E'],
+    'C': ['A', 'F'],
+    'D': ['B'],
+    'E': ['B', 'F'],
+    'F': ['C', 'E', 'G'],
+    'G': ['F'],
+}
+print(graph['F'])   # соседи F</pre></div>
+      <div class="out">['C', 'E', 'G']</div>
+    </div>
+    <div>
+      <h3>2. Матрица смежности</h3>
+      <p>Таблица V×V: 1 — ребро есть, 0 — нет. Память O(V²), зато проверка «есть ли ребро» — мгновенная.</p>
+      <div class="tblwrap"><table class="tb center"><tr><th></th><th>A</th><th>B</th><th>C</th><th>D</th><th>E</th><th>F</th><th>G</th></tr>
+      <tr><td>A</td><td>0</td><td><b>1</b></td><td><b>1</b></td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+      <tr><td>B</td><td><b>1</b></td><td>0</td><td>0</td><td><b>1</b></td><td><b>1</b></td><td>0</td><td>0</td></tr>
+      <tr><td>C</td><td><b>1</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td><b>1</b></td><td>0</td></tr>
+      <tr><td>D</td><td>0</td><td><b>1</b></td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+      <tr><td>E</td><td>0</td><td><b>1</b></td><td>0</td><td>0</td><td>0</td><td><b>1</b></td><td>0</td></tr>
+      <tr><td>F</td><td>0</td><td>0</td><td><b>1</b></td><td>0</td><td><b>1</b></td><td>0</td><td><b>1</b></td></tr>
+      <tr><td>G</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td><td><b>1</b></td><td>0</td></tr></table></div>
+      <p class="muted" style="font-size:.88em">Граф неориентированный, поэтому матрица симметрична относительно главной диагонали.</p>
+    </div>
+  </div>
+  <div class="callout rem"><b class="h">Запомни!</b>Во всех примерах книги соседей перебираем <b>в том порядке, в котором они записаны в списке</b> (по алфавиту). От этого порядка зависит ответ!</div>
+</div></section>
+
+<!-- ============ 9. BFS ИДЕЯ ============ -->
+<section class="page" data-title="BFS: поиск в ширину" data-ico="🌊" data-sec="t"><div class="sheet">
+  <h2 class="ph"><span class="ico">🌊</span>BFS — поиск в ширину</h2>
+  <p class="lead">Представь камень, брошенный в воду: волны расходятся кругами. BFS так же обходит граф <b>уровнями</b> — сначала все вершины на расстоянии 1, потом на расстоянии 2 и т.д.</p>
+  <div class="grid g2">
+    <div class="figbox"><div data-graph="G" data-show="levels"></div></div>
+    <div>
+      <div class="tblwrap"><table class="tb"><tr><th class="t">Уровень</th><th class="t">Вершины</th></tr>
+        <tr><td>0 (старт)</td><td>A</td></tr><tr><td>1</td><td>B, C</td></tr><tr><td>2</td><td>D, E, F</td></tr><tr><td>3</td><td>G</td></tr></table></div>
+      <p><b>Порядок обхода BFS из A:</b></p>
+      <div class="seq t"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span></div>
+    </div>
+  </div>
+  <ol class="steps t">
+    <li>Кладём начальную вершину в <b>очередь</b> и отмечаем её.</li>
+    <li>Берём вершину из <b>начала</b> очереди и посещаем её.</li>
+    <li>Всех её непосещённых соседей отмечаем и кладём в <b>конец</b> очереди.</li>
+    <li>Повторяем, пока очередь не опустеет.</li>
+  </ol>
+</div></section>
+
+<!-- ============ 10. ОЧЕРЕДЬ ============ -->
+<section class="page" data-title="Очередь (FIFO) и deque" data-ico="🚌" data-sec="t"><div class="sheet">
+  <h2 class="ph"><span class="ico">🚌</span>Очередь — FIFO</h2>
+  <div class="grid g2">
+    <div>
+      <p><b class="t">FIFO</b> — <i>First In, First Out</i>: «первым пришёл — первым вышел». Как очередь в столовой: кто первым встал, тот первым получает обед.</p>
+      <svg class="fig" viewBox="0 0 420 130" role="img" aria-label="Очередь: вход справа, выход слева">
+        <defs><marker id="arT" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#0f766e"/></marker></defs>
+        <rect x="90" y="40" width="240" height="60" rx="14" fill="#f0fdfa" stroke="#0d9488" stroke-width="3"/>
+        <g font-weight="800" font-size="24" text-anchor="middle" fill="#fff"><rect x="105" y="50" width="62" height="40" rx="9" fill="#0d9488"/><text x="136" y="78">B</text><rect x="179" y="50" width="62" height="40" rx="9" fill="#14b8a6"/><text x="210" y="78">C</text><rect x="253" y="50" width="62" height="40" rx="9" fill="#2dd4bf"/><text x="284" y="78">D</text></g>
+        <line x1="85" y1="70" x2="18" y2="70" stroke="#0f766e" stroke-width="4" marker-end="url(#arT)"/><line x1="405" y1="70" x2="338" y2="70" stroke="#0f766e" stroke-width="4" marker-end="url(#arT)"/>
+        <g font-size="15" font-weight="700" fill="#0f766e"><text x="12" y="30">Выход</text><text x="356" y="30">Вход</text><text x="12" y="120">popleft()</text><text x="330" y="120">append()</text></g>
+      </svg>
+    </div>
+    <div>
+      <p>В Python для очереди используют <code class="inl">deque</code> из модуля <code class="inl">collections</code>: обе операции выполняются за O(1).</p>
+      <div class="code"><div class="bar"><i></i><i></i><i></i><span>queue_demo.py</span><button data-copy>Копировать</button></div><pre class="py">from collections import deque
+
+q = deque()
+q.append('B')      # встали в конец
+q.append('C')
+q.append('D')
+print(q.popleft()) # вышел первый: B
+print(list(q))     # ['C', 'D']</pre></div>
+      <div class="out">B<br>['C', 'D']</div>
+    </div>
+  </div>
+  <div class="callout imp"><b class="h">Важно!</b><code class="inl">list.pop(0)</code> тоже убирает первый элемент, но работает за O(n) — все элементы сдвигаются. Для BFS используйте <code class="inl">deque.popleft()</code>.</div>
+</div></section>
+
+<!-- ============ 11. BFS КОД ============ -->
+<section class="page" data-title="BFS на Python" data-ico="⌨️" data-sec="t"><div class="sheet">
+  <h2 class="ph"><span class="ico">⌨️</span>BFS на Python</h2>
+  <div class="code"><div class="bar"><i></i><i></i><i></i><span>bfs.py</span><button data-copy>Копировать</button></div><pre class="py">from collections import deque
+
+def bfs(graph, start):
+    visited = {start}          # множество посещённых
+    queue = deque([start])     # очередь FIFO
+    order = []                 # порядок обхода
+    while queue:               # пока очередь не пуста
+        v = queue.popleft()    # берём из НАЧАЛА очереди
+        order.append(v)
+        for u in graph[v]:     # перебираем соседей
+            if u not in visited:
+                visited.add(u)     # отмечаем сразу
+                queue.append(u)    # кладём в КОНЕЦ
+    return order
+
+print(bfs(graph, 'A'))</pre></div>
+  <div class="out">['A', 'B', 'C', 'D', 'E', 'F', 'G']</div>
+  <div class="grid g2" style="margin-top:10px">
+    <div class="callout rem" style="margin:0"><b class="h">Запомни!</b>Вершину отмечаем как посещённую <b>в момент добавления в очередь</b> — так она не попадёт в очередь дважды.</div>
+    <div class="callout tip" style="margin:0"><b class="h">Проверка «in»</b>Для <code class="inl">visited</code> берём множество <code class="inl">set</code>: проверка <code class="inl">u in visited</code> выполняется в среднем за O(1).</div>
+  </div>
+</div></section>
+
+<!-- ============ 12. BFS ТРАССИРОВКА ============ -->
+<section class="page" data-title="BFS: трассировка" data-ico="🔍" data-sec="t"><div class="sheet">
+  <h2 class="ph"><span class="ico">🔍</span>BFS шаг за шагом (старт A)</h2>
+  <div class="tblwrap"><table class="tb">
+    <tr><th class="t">Шаг</th><th class="t">Взяли из очереди</th><th class="t">Добавили в очередь</th><th class="t">Очередь после шага</th></tr>
+    <tr><td>0</td><td>—</td><td>A</td><td>[A]</td></tr>
+    <tr><td>1</td><td>A</td><td>B, C</td><td>[B, C]</td></tr>
+    <tr><td>2</td><td>B</td><td>D, E</td><td>[C, D, E]</td></tr>
+    <tr><td>3</td><td>C</td><td>F</td><td>[D, E, F]</td></tr>
+    <tr><td>4</td><td>D</td><td>— (B уже посещена)</td><td>[E, F]</td></tr>
+    <tr><td>5</td><td>E</td><td>— (F уже в очереди)</td><td>[F]</td></tr>
+    <tr><td>6</td><td>F</td><td>G</td><td>[G]</td></tr>
+    <tr><td>7</td><td>G</td><td>—</td><td>[ ] — конец</td></tr>
+  </table></div>
+  <p><b>Итог:</b></p><div class="seq t"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span></div>
+  <div class="callout tip"><b class="h">Совет</b>Хочешь увидеть это вживую? Открой страницу «Визуализатор» и нажимай «Шаг».</div>
+</div></section>
+
+<!-- ============ 13. DFS ИДЕЯ ============ -->
+<section class="page" data-title="DFS: поиск в глубину" data-ico="⛏️" data-sec="t"><div class="sheet">
+  <h2 class="ph"><span class="ico">⛏️</span>DFS — поиск в глубину</h2>
+  <p class="lead">Как исследователь в пещере: идём по одному коридору <b>до упора</b>, а в тупике <b>возвращаемся</b> к последней развилке и пробуем другой путь.</p>
+  <div class="grid g2">
+    <div class="figbox"><div data-graph="G" data-show="dfs"></div></div>
+    <div>
+      <p><b>Порядок обхода DFS из A:</b></p>
+      <div class="seq c"><span>A</span><span>B</span><span>D</span><span>E</span><span>F</span><span>C</span><span>G</span></div>
+      <p style="font-size:.92em">A → B → D (тупик, назад в B) → E → F → C (тупик, назад в F) → G.</p>
+      <p class="muted" style="font-size:.88em">Оранжевые стрелки — рёбра, по которым DFS впервые пришёл в вершину.</p>
+    </div>
+  </div>
+  <ol class="steps c">
+    <li>Посещаем вершину и отмечаем её.</li>
+    <li>Переходим к <b>первому непосещённому</b> соседу и повторяем для него шаг 1.</li>
+    <li>Если непосещённых соседей нет — <b>возвращаемся назад</b> (backtracking).</li>
+    <li>Обход заканчивается, когда вернулись в старт и идти некуда.</li>
+  </ol>
+</div></section>
+
+<!-- ============ 14. СТЕК ============ -->
+<section class="page" data-title="Стек (LIFO) и рекурсия" data-ico="🥞" data-sec="t"><div class="sheet">
+  <h2 class="ph"><span class="ico">🥞</span>Стек — LIFO</h2>
+  <div class="grid g2">
+    <div>
+      <p><b class="c">LIFO</b> — <i>Last In, First Out</i>: «последним пришёл — первым вышел». Как стопка блинов или тарелок: берём всегда верхнюю.</p>
+      <svg class="fig" viewBox="0 0 300 220" role="img" aria-label="Стек: вход и выход сверху">
+        <defs><marker id="arC" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#c2410c"/></marker></defs>
+        <path d="M95 50 V200 H205 V50" fill="#fff7ed" stroke="#ea580c" stroke-width="4"/>
+        <g font-weight="800" font-size="24" text-anchor="middle" fill="#fff"><rect x="105" y="152" width="90" height="40" rx="9" fill="#c2410c"/><text x="150" y="180">A</text><rect x="105" y="106" width="90" height="40" rx="9" fill="#ea580c"/><text x="150" y="134">B</text><rect x="105" y="60" width="90" height="40" rx="9" fill="#fb923c"/><text x="150" y="88">C</text></g>
+        <path d="M40 20 Q80 10 112 52" fill="none" stroke="#c2410c" stroke-width="4" marker-end="url(#arC)"/><path d="M188 52 Q220 10 262 22" fill="none" stroke="#c2410c" stroke-width="4" marker-end="url(#arC)"/>
+        <g font-size="15" font-weight="700" fill="#c2410c"><text x="4" y="44">append()</text><text x="232" y="48">pop()</text><text x="10" y="18">Вход</text><text x="238" y="16">Выход</text></g>
+      </svg>
+    </div>
+    <div>
+      <p>В Python стек — это обычный <code class="inl">list</code>: <code class="inl">append()</code> кладёт наверх, <code class="inl">pop()</code> снимает верхний элемент.</p>
+      <div class="code"><div class="bar"><i></i><i></i><i></i><span>stack_demo.py</span><button data-copy>Копировать</button></div><pre class="py">stack = []
+stack.append('A')
+stack.append('B')
+stack.append('C')
+print(stack.pop())  # C — последний вошёл
+print(stack)        # ['A', 'B']</pre></div>
+      <div class="out">C<br>['A', 'B']</div>
+    </div>
+  </div>
+  <div class="callout rem"><b class="h">Запомни!</b><b>Рекурсия</b> тоже использует стек — системный стек вызовов. Каждый вызов функции <code class="inl">dfs</code> «кладётся» в стек, а при возврате снимается. Поэтому DFS удобно писать рекурсивно.</div>
+</div></section>
+
+<!-- ============ 15. DFS КОД ============ -->
+<section class="page" data-title="DFS на Python" data-ico="⌨️" data-sec="t"><div class="sheet">
+  <h2 class="ph"><span class="ico">⌨️</span>DFS на Python: два способа</h2>
+  <div class="grid g2">
+    <div><span class="pill c">Способ 1 · рекурсия</span>
+    <div class="code"><div class="bar"><i></i><i></i><i></i><span>dfs_rec.py</span><button data-copy>Копировать</button></div><pre class="py">def dfs(graph, v, visited=None, order=None):
+    if visited is None:
+        visited, order = set(), []
+    visited.add(v)             # отметили
+    order.append(v)            # посетили
+    for u in graph[v]:
+        if u not in visited:
+            dfs(graph, u, visited, order)  # вглубь!
+    return order
+
+print(dfs(graph, 'A'))</pre></div></div>
+    <div><span class="pill c">Способ 2 · явный стек</span>
+    <div class="code"><div class="bar"><i></i><i></i><i></i><span>dfs_stack.py</span><button data-copy>Копировать</button></div><pre class="py">def dfs_stack(graph, start):
+    visited, order = set(), []
+    stack = [start]
+    while stack:
+        v = stack.pop()        # берём с ВЕРШИНЫ
+        if v in visited:
+            continue           # уже были — пропуск
+        visited.add(v)
+        order.append(v)
+        # в обратном порядке, чтобы первым
+        # из стека вышел первый сосед
+        for u in reversed(graph[v]):
+            if u not in visited:
+                stack.append(u)
+    return order
+
+print(dfs_stack(graph, 'A'))</pre></div></div>
+  </div>
+  <div class="out">['A', 'B', 'D', 'E', 'F', 'C', 'G']<br>['A', 'B', 'D', 'E', 'F', 'C', 'G']</div>
+  <div class="callout imp"><b class="h">Важно!</b>Рекурсия в Python ограничена (по умолчанию ≈ 1000 вызовов). Для очень больших графов используйте вариант с явным стеком.</div>
+</div></section>
+
+<!-- ============ 16. DFS ТРАССИРОВКА ============ -->
+<section class="page" data-title="DFS: трассировка" data-ico="🔍" data-sec="t"><div class="sheet">
+  <h2 class="ph"><span class="ico">🔍</span>DFS шаг за шагом (старт A, явный стек)</h2>
+  <div class="tblwrap"><table class="tb">
+    <tr><th class="c">Шаг</th><th class="c">Сняли со стека</th><th class="c">Положили в стек</th><th class="c">Стек (верх — справа)</th></tr>
+    <tr><td>0</td><td>—</td><td>A</td><td>[A]</td></tr>
+    <tr><td>1</td><td>A → посетили</td><td>C, B</td><td>[C, B]</td></tr>
+    <tr><td>2</td><td>B → посетили</td><td>E, D</td><td>[C, E, D]</td></tr>
+    <tr><td>3</td><td>D → посетили</td><td>—</td><td>[C, E]</td></tr>
+    <tr><td>4</td><td>E → посетили</td><td>F</td><td>[C, F]</td></tr>
+    <tr><td>5</td><td>F → посетили</td><td>G, C</td><td>[C, G, C]</td></tr>
+    <tr><td>6</td><td>C → посетили</td><td>—</td><td>[C, G]</td></tr>
+    <tr><td>7</td><td>G → посетили</td><td>—</td><td>[C]</td></tr>
+    <tr><td>8</td><td>C — уже посещена, пропуск</td><td>—</td><td>[ ] — конец</td></tr>
+  </table></div>
+  <p><b>Итог:</b></p><div class="seq c"><span>A</span><span>B</span><span>D</span><span>E</span><span>F</span><span>C</span><span>G</span></div>
+  <div class="callout tip"><b class="h">Обрати внимание</b>Вершина C попала в стек дважды — поэтому при снятии проверяем <code class="inl">if v in visited: continue</code>.</div>
+</div></section>
+
+<!-- ============ 17. КРАТЧАЙШИЙ ПУТЬ ============ -->
+<section class="page" data-title="BFS и кратчайший путь" data-ico="📍" data-sec="t"><div class="sheet">
+  <h2 class="ph"><span class="ico">📍</span>BFS находит кратчайший путь</h2>
+  <p class="lead">В <b>невзвешенном</b> графе BFS всегда находит путь с минимальным числом рёбер: до вершины уровня k он доходит раньше, чем до вершин уровня k+1. DFS такой гарантии <b>не даёт</b>.</p>
+  <div class="grid g2">
+    <div class="code"><div class="bar"><i></i><i></i><i></i><span>path.py</span><button data-copy>Копировать</button></div><pre class="py">from collections import deque
+
+def shortest_path(graph, start, goal):
+    parent = {start: None}     # откуда пришли
+    queue = deque([start])
+    while queue:
+        v = queue.popleft()
+        if v == goal:
+            break
+        for u in graph[v]:
+            if u not in parent:
+                parent[u] = v
+                queue.append(u)
+    if goal not in parent:
+        return None            # пути нет
+    path = []
+    while goal is not None:    # идём назад
+        path.append(goal)
+        goal = parent[goal]
+    return path[::-1]
+
+print(shortest_path(graph, 'A', 'G'))</pre></div>
+    <div>
+      <div class="out">['A', 'C', 'F', 'G']</div>
+      <div class="figbox" style="margin-top:10px"><div data-graph="G" data-show="path"></div></div>
+      <div class="grid g2" style="margin-top:10px">
+        <div class="card t"><b>BFS:</b> A → C → F → G<br>3 ребра ✔ кратчайший</div>
+        <div class="card c"><b>DFS дошёл бы так:</b> A → B → E → F → G<br>4 ребра ✘</div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ============ 18. СРАВНЕНИЕ ============ -->
+<section class="page" data-title="Сравнение BFS и DFS" data-ico="⚖️" data-sec="t"><div class="sheet">
+  <h2 class="ph"><span class="ico">⚖️</span>Сравнение BFS и DFS</h2>
+  <div class="tblwrap"><table class="tb">
+    <tr><th>Характеристика</th><th class="t">BFS</th><th class="c">DFS</th></tr>
+    <tr><td>Полное название</td><td>Breadth-First Search</td><td>Depth-First Search</td></tr>
+    <tr><td>Вид поиска</td><td>в ширину</td><td>в глубину</td></tr>
+    <tr><td>Принцип обхода</td><td>по уровням: сначала ближайшие вершины, затем следующий уровень</td><td>по одной ветви до конца, затем возврат (backtracking)</td></tr>
+    <tr><td>Структура данных</td><td>очередь (FIFO), <code class="inl">deque</code></td><td>стек (LIFO) или рекурсия</td></tr>
+    <tr><td>Кратчайший путь в невзвешенном графе</td><td>✔ гарантирует</td><td>✘ не гарантирует</td></tr>
+    <tr><td>Временная сложность</td><td>O(V + E)</td><td>O(V + E)</td></tr>
+    <tr><td>Дополнительная память</td><td>O(V)</td><td>O(V)</td></tr>
+    <tr><td>Особенности памяти</td><td>хранит весь «фронт» — целый уровень; в широких графах очередь бывает очень большой</td><td>хранит только текущий путь (глубину); в глубоких графах при рекурсии — риск переполнения стека</td></tr>
+    <tr><td>Практическое применение</td><td>кратчайший маршрут, «друзья друзей», волновой алгоритм, рассылка по сети</td><td>лабиринты, поиск циклов, компоненты связности, топологическая сортировка, головоломки</td></tr>
+  </table></div>
+  <div class="callout rem"><b class="h">Запомни!</b>V — число вершин, E — число рёбер. Оба алгоритма посещают каждую вершину один раз и просматривают каждое ребро (при списке смежности) — отсюда O(V + E). С матрицей смежности — O(V²).</div>
+</div></section>
+
+<!-- ============ 19. КОГДА ЧТО ============ -->
+<section class="page" data-title="Как выбрать алгоритм" data-ico="🧭" data-sec="t"><div class="sheet">
+  <h2 class="ph"><span class="ico">🧭</span>Как выбрать алгоритм?</h2>
+  <div class="grid g2">
+    <div class="card t"><span class="pill t">Выбирай BFS, если…</span><ul class="nice">
+      <li>нужен <b>кратчайший путь</b> (по числу шагов) в невзвешенном графе;</li>
+      <li>нужно найти всех на расстоянии k: «друзья друзей»;</li>
+      <li>цель, скорее всего, <b>близко</b> к старту;</li>
+      <li>нужен обход «волной» по клеткам поля.</li></ul></div>
+    <div class="card c"><span class="pill c">Выбирай DFS, если…</span><ul class="nice">
+      <li>нужно проверить, <b>существует ли</b> путь (любой);</li>
+      <li>нужно найти <b>циклы</b> или компоненты связности;</li>
+      <li>нужно перебрать <b>все варианты</b>: лабиринт, головоломка, судоку;</li>
+      <li>граф очень широкий, а память ограничена.</li></ul></div>
+  </div>
+  <div class="callout imp"><b class="h">Важно!</b>Если у рёбер есть <b>веса</b> (километры, минуты), BFS уже не гарантирует кратчайший путь — нужен алгоритм Дейкстры. Его изучают отдельно.</div>
+  <div class="card a"><h3 style="margin-top:0">🧠 Мини-шпаргалка</h3>
+    <p style="margin:0"><b class="t">BFS</b> = Ширина = Очередь = FIFO = Кратчайший путь<br><b class="c">DFS</b> = Глубина = Стек/рекурсия = LIFO = Перебор и циклы</p></div>
+</div></section>
+
+<!-- ============ 20. ВИЗУАЛИЗАТОР ============ -->
+<section class="page" data-title="Визуализатор BFS / DFS" data-ico="🎬" data-sec="t"><div class="sheet">
+  <h2 class="ph"><span class="ico">🎬</span>Визуализатор: BFS и DFS</h2>
+  <p class="muted" style="margin-top:0">Выбери алгоритм и начальную вершину (нажми на вершину), затем нажимай «Шаг ▶» или «Авто».</p>
+  <div class="vctl">
+    <div class="seg" role="group" aria-label="Алгоритм"><button class="on t" data-alg="bfs">BFS</button><button data-alg="dfs">DFS</button></div>
+    <label>Старт: <select class="sel" id="vStart"></select></label>
+  </div>
+  <div class="viz">
+    <div class="figbox"><div id="vGraph"></div>
+      <div class="legend" style="padding:4px 8px"><span><i style="background:#cbd5e1"></i>не открыта</span><span><i style="background:#fbbf24"></i>в очереди / стеке</span><span><i style="background:#4338ca"></i>текущая</span><span><i id="lgV" style="background:#0d9488"></i>посещена</span></div>
+    </div>
+    <div>
+      <div class="vctl"><button class="btn ghost" id="vBack">◀ Назад</button><button class="btn" id="vStep">Шаг ▶</button><button class="btn a" id="vAuto">Авто</button><button class="btn ghost" id="vReset">Сброс</button></div>
+      <div class="vmsg" id="vMsg" aria-live="polite"></div>
+      <h3 style="margin:12px 0 4px" id="vDsT">Очередь (FIFO)</h3>
+      <div class="ds" id="vDs"></div>
+      <h3 style="margin:12px 0 4px">Порядок посещения</h3>
+      <div class="seq" id="vOrder"></div>
+      <p class="muted" id="vCount" style="font-size:.85em"></p>
+    </div>
+  </div>
+</div></section>
+
+<!-- ============ 21. ПРОВЕРЬ, ЧТО ЗАПОМНИЛОСЬ ============ -->
+<section class="page" data-title="Проверь, что запомнилось" data-ico="💡" data-sec="t"><div class="sheet">
+  <h2 class="ph"><span class="ico">💡</span>Проверь, что запомнилось</h2>
+  <p class="muted" style="margin-top:0">Нажми на ответ — книга сразу скажет, верно ли.</p>
+  <div id="quick"></div>
+</div></section>
+
+<!-- ============ 22. ПРАКТИКА: РАЗДЕЛИТЕЛЬ ============ -->
+<section class="page divider" data-title="Практическая часть" data-ico="🛠️" data-sec="p"><div class="sheet" style="background:linear-gradient(135deg,#7c2d12,#ea580c 55%,#f59e0b)">
+  <svg class="bgsvg" viewBox="0 0 300 300" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"><path d="M40 260 V40 H260 V260 H90 V90 H210 V210 H140 V140"/></g><circle cx="140" cy="140" r="14" fill="#fff"/></svg>
+  <span class="kicker">Часть 2</span>
+  <h1>Практическая часть</h1>
+  <p>Тренажёр с автопроверкой, рабочий лист «Обход графа 1» (уровни A и B), лист оценивания и тест.</p>
+</div></section>
+
+<!-- ============ 23. ТРЕНАЖЁР 1–2 ============ -->
+<section class="page" data-title="Тренажёр: порядок обхода" data-ico="🏋️" data-sec="p"><div class="sheet">
+  <h2 class="ph"><span class="ico">🏋️</span>Тренажёр 1–2: порядок обхода</h2>
+  <div class="grid g2">
+    <div class="figbox"><div data-graph="T" data-show="start5"></div></div>
+    <div class="code"><div class="bar"><i></i><i></i><i></i><span>Граф для тренажёра</span></div><pre class="py">T = {1: [2, 3],    2: [1, 4, 5],
+     3: [1, 6],    4: [2, 7],
+     5: [2, 6],    6: [3, 5, 8],
+     7: [4],       8: [6]}</pre></div>
+  </div>
+  <p>Соседей перебираем по возрастанию номеров. Вводи номера вершин через пробел или запятую.</p>
+  <div class="q"><div class="qt"><span class="qn">1</span>Запиши порядок обхода <b class="t">BFS</b>, начиная с вершины <b>5</b>.</div>
+    <input class="txt" style="width:100%" data-tr="bfs" placeholder="например: 5 2 …" inputmode="numeric" autocomplete="off">
+    <div><button class="btn t" data-trc="bfs">Проверить</button><button class="btn ghost" data-tra="bfs">Показать ответ</button></div>
+    <div class="fb" data-trf="bfs"></div></div>
+  <div class="q"><div class="qt"><span class="qn">2</span>Запиши порядок обхода <b class="c">DFS</b> (рекурсивный), начиная с вершины <b>5</b>.</div>
+    <input class="txt" style="width:100%" data-tr="dfs" placeholder="например: 5 2 …" inputmode="numeric" autocomplete="off">
+    <div><button class="btn c" data-trc="dfs">Проверить</button><button class="btn ghost" data-tra="dfs">Показать ответ</button></div>
+    <div class="fb" data-trf="dfs"></div></div>
+  <div class="q"><div class="qt"><span class="qn">3</span>Сколько рёбер в кратчайшем пути из вершины <b>7</b> в вершину <b>8</b>?</div>
+    <input class="txt" style="width:140px" data-tr="len" inputmode="numeric" autocomplete="off">
+    <button class="btn" data-trc="len">Проверить</button><button class="btn ghost" data-tra="len">Показать ответ</button>
+    <div class="fb" data-trf="len"></div></div>
+</div></section>
+
+<!-- ============ 24. ТРЕНАЖЁР 3–4 ============ -->
+<section class="page" data-title="Тренажёр: выбери алгоритм" data-ico="🏋️" data-sec="p"><div class="sheet">
+  <h2 class="ph"><span class="ico">🏋️</span>Тренажёр 4: выбери алгоритм</h2>
+  <p class="muted" style="margin-top:0">Для каждой ситуации выбери более подходящий алгоритм.</p>
+  <div id="scen"></div>
+  <div class="score" id="scenScore" style="display:none"></div>
+  <h2 class="ph" style="margin-top:22px"><span class="ico">🧮</span>Тренажёр 5: что в очереди?</h2>
+  <p>Граф из теории (A–G), BFS из <b>A</b>. Какой будет очередь <b>после шага 3</b> (взяли A, B, C)? Выбери вершины по порядку.</p>
+  <div class="seq" id="qPick"></div>
+  <p><b>Твоя очередь:</b> <span class="seq" id="qMine" style="display:inline-flex"></span></p>
+  <button class="btn t" id="qCheck">Проверить</button><button class="btn ghost" id="qClear">Очистить</button>
+  <div class="fb" id="qFb"></div>
+</div></section>
+
+<!-- ============ 25. УРОВЕНЬ A: ЗАДАНИЕ 1 ============ -->
+<section class="page" data-title="Уровень A · Задание 1" data-ico="🅰️" data-sec="p"><div class="sheet">
+  <h2 class="ph"><span class="ico">A</span>Рабочий лист · Уровень A</h2>
+  <div class="task-h"><span class="tag">Задание 1</span><b>Вставьте пропущенные слова и выражения.</b><span class="pill a pts">2 балла</span></div>
+  <p class="muted" style="margin:0 0 6px">Слова для справок: глубину, посещение, DFS, начальной, ветвь, ширину, BFS, посещённые, уровню, DFS, BFS.</p>
+  <div class="card fill" id="gapText"></div>
+  <button class="btn t" id="gapCheck">Проверить</button><button class="btn ghost" id="gapShow">Показать ответы</button><button class="btn ghost" id="gapReset">Заново</button>
+  <div class="fb" id="gapFb"></div>
+  <div class="desc"><b>Дескриптор:</b> правильно заполняет пропуски в теоретическом тексте — 2 балла.</div>
+</div></section>
+
+<!-- ============ 26. УРОВЕНЬ A: ЗАДАНИЕ 2 ============ -->
+<section class="page" data-title="Уровень A · Задание 2" data-ico="🅰️" data-sec="p"><div class="sheet">
+  <h2 class="ph"><span class="ico">A</span>Рабочий лист · Уровень A</h2>
+  <div class="task-h"><span class="tag">Задание 2</span><b>Рассмотрите изображения. Определите алгоритм обхода графа и заполните схему.</b><span class="pill a pts">2 балла</span></div>
+  <div class="grid g2">
+    <div class="figbox" style="border-color:#99f6e4"><b style="display:block;text-align:center;color:var(--teal-d)">Рисунок 1</b><div data-graph="W" data-show="w1"></div></div>
+    <div class="figbox" style="border-color:#fed7aa"><b style="display:block;text-align:center;color:var(--coral-d)">Рисунок 2</b><div data-graph="W" data-show="w2"></div></div>
+  </div>
+  <div class="rowcards" style="margin-top:12px">
+    <div class="rowcard"><b>Название алгоритма</b><div class="two">
+      <div><label class="t">Рисунок 1</label><select class="sel" data-ws="BFS" style="width:100%"><option value="">— выбери —</option><option>BFS</option><option>DFS</option></select></div>
+      <div><label class="c">Рисунок 2</label><select class="sel" data-ws="DFS" style="width:100%"><option value="">— выбери —</option><option>BFS</option><option>DFS</option></select></div></div></div>
+    <div class="rowcard"><b>Вид поиска</b><div class="two">
+      <div><label class="t">Рисунок 1</label><select class="sel" data-ws="в ширину" style="width:100%"><option value="">— выбери —</option><option>в ширину</option><option>в глубину</option></select></div>
+      <div><label class="c">Рисунок 2</label><select class="sel" data-ws="в глубину" style="width:100%"><option value="">— выбери —</option><option>в ширину</option><option>в глубину</option></select></div></div></div>
+    <div class="rowcard"><b>Принцип обхода</b> <span class="muted">(запиши своими словами)</span><div class="two">
+      <div><label class="t">Рисунок 1</label><textarea class="ta" placeholder="Как обходятся вершины?"></textarea></div>
+      <div><label class="c">Рисунок 2</label><textarea class="ta" placeholder="Как обходятся вершины?"></textarea></div></div></div>
+  </div>
+  <button class="btn t" data-wscheck>Проверить выбор</button><button class="btn ghost" data-show-ans>Показать ответы</button>
+  <div class="fb" data-wsfb></div>
+  <div class="ans"><b>Рисунок 1 — BFS, поиск в ширину.</b> Вершины обходятся по уровням: A (1); затем соседи A — B (2), C (3); затем следующий уровень — D, E, F, G (4–7).<br><b>Рисунок 2 — DFS, поиск в глубину.</b> Алгоритм идёт по одной ветви до конца: A → B → D, возвращается и идёт в E, затем возвращается к A и проходит ветвь C → F, G.</div>
+  <div class="desc"><b>Дескрипторы:</b> определяет названия алгоритмов и виды поиска по рисункам — 1 балл; описывает принципы обхода графа алгоритмами BFS и DFS — 1 балл.</div>
+</div></section>
+
+<!-- ============ 27. УРОВЕНЬ B: ЗАДАНИЕ 3 ============ -->
+<section class="page" data-title="Уровень B · Задание 3" data-ico="🅱️" data-sec="p"><div class="sheet">
+  <h2 class="ph"><span class="ico">B</span>Рабочий лист · Уровень B</h2>
+  <div class="task-h"><span class="tag">Задание 3</span><b>Рассмотрите изображения. Определите структуры данных и заполните схему.</b><span class="pill a pts">2 балла</span></div>
+  <div class="grid g2">
+    <div class="figbox"><b style="display:block;text-align:center">Рисунок 1</b>
+      <svg class="fig" viewBox="0 0 360 110" role="img" aria-label="Рисунок 1"><defs><marker id="arK" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#312e81"/></marker></defs>
+        <g font-weight="800" font-size="22" text-anchor="middle"><rect x="100" y="35" width="50" height="44" rx="8" fill="#e0e7ff" stroke="#4338ca" stroke-width="3"/><text x="125" y="65" fill="#312e81">A</text><rect x="155" y="35" width="50" height="44" rx="8" fill="#e0e7ff" stroke="#4338ca" stroke-width="3"/><text x="180" y="65" fill="#312e81">B</text><rect x="210" y="35" width="50" height="44" rx="8" fill="#e0e7ff" stroke="#4338ca" stroke-width="3"/><text x="235" y="65" fill="#312e81">C</text></g>
+        <line x1="92" y1="57" x2="20" y2="57" stroke="#312e81" stroke-width="4" marker-end="url(#arK)"/><line x1="345" y1="57" x2="270" y2="57" stroke="#312e81" stroke-width="4" marker-end="url(#arK)"/>
+        <g font-size="15" font-weight="700" fill="#312e81"><text x="14" y="28">Выход</text><text x="300" y="28">Вход</text></g></svg></div>
+    <div class="figbox"><b style="display:block;text-align:center">Рисунок 2</b>
+      <svg class="fig" viewBox="0 0 360 170" role="img" aria-label="Рисунок 2"><defs><marker id="arK2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#312e81"/></marker></defs>
+        <path d="M135 40 V160 H225 V40" fill="none" stroke="#4338ca" stroke-width="4"/>
+        <g font-weight="800" font-size="22" text-anchor="middle"><rect x="143" y="118" width="74" height="36" rx="8" fill="#e0e7ff" stroke="#4338ca" stroke-width="3"/><text x="180" y="144" fill="#312e81">A</text><rect x="143" y="80" width="74" height="36" rx="8" fill="#e0e7ff" stroke="#4338ca" stroke-width="3"/><text x="180" y="106" fill="#312e81">B</text><rect x="143" y="42" width="74" height="36" rx="8" fill="#e0e7ff" stroke="#4338ca" stroke-width="3"/><text x="180" y="68" fill="#312e81">C</text></g>
+        <path d="M70 22 Q120 14 150 40" fill="none" stroke="#312e81" stroke-width="4" marker-end="url(#arK2)"/><path d="M210 40 Q240 14 290 22" fill="none" stroke="#312e81" stroke-width="4" marker-end="url(#arK2)"/>
+        <g font-size="15" font-weight="700" fill="#312e81"><text x="22" y="28">Вход</text><text x="294" y="28">Выход</text></g></svg></div>
+  </div>
+  <div class="rowcards" style="margin-top:12px">
+    <div class="rowcard"><b>Название структуры</b><div class="two">
+      <div><label>Рисунок 1</label><select class="sel" data-ws="очередь" style="width:100%"><option value="">— выбери —</option><option>очередь</option><option>стек</option></select></div>
+      <div><label>Рисунок 2</label><select class="sel" data-ws="стек" style="width:100%"><option value="">— выбери —</option><option>очередь</option><option>стек</option></select></div></div></div>
+    <div class="rowcard"><b>Аббревиатура и её расшифровка</b><div class="two">
+      <div><label>Рисунок 1</label><select class="sel" data-ws="FIFO" style="width:100%"><option value="">— выбери —</option><option>FIFO</option><option>LIFO</option></select><input class="txt" style="width:100%;margin-top:6px" placeholder="Расшифровка: First …"></div>
+      <div><label>Рисунок 2</label><select class="sel" data-ws="LIFO" style="width:100%"><option value="">— выбери —</option><option>FIFO</option><option>LIFO</option></select><input class="txt" style="width:100%;margin-top:6px" placeholder="Расшифровка: Last …"></div></div></div>
+    <div class="rowcard"><b>Принцип работы</b><div class="two">
+      <div><label>Рисунок 1</label><textarea class="ta" placeholder="Какой элемент выходит первым?"></textarea></div>
+      <div><label>Рисунок 2</label><textarea class="ta" placeholder="Какой элемент выходит первым?"></textarea></div></div></div>
+    <div class="rowcard"><b>В каком алгоритме используется</b><div class="two">
+      <div><label>Рисунок 1</label><select class="sel" data-ws="BFS" style="width:100%"><option value="">— выбери —</option><option>BFS</option><option>DFS</option></select></div>
+      <div><label>Рисунок 2</label><select class="sel" data-ws="DFS" style="width:100%"><option value="">— выбери —</option><option>BFS</option><option>DFS</option></select></div></div></div>
+  </div>
+  <button class="btn t" data-wscheck>Проверить выбор</button><button class="btn ghost" data-show-ans>Показать ответы</button>
+  <div class="fb" data-wsfb></div>
+  <div class="ans"><b>Рисунок 1 — очередь</b>, FIFO = First In, First Out («первым пришёл — первым вышел»): элементы добавляются в конец, а извлекаются из начала (первым выйдет A). Используется в <b>BFS</b>.<br><b>Рисунок 2 — стек</b>, LIFO = Last In, First Out («последним пришёл — первым вышел»): добавление и извлечение происходят с одной стороны — с вершины (первым выйдет C). Используется в <b>DFS</b>.</div>
+  <div class="desc"><b>Дескрипторы:</b> определяет структуры данных и расшифровывает FIFO и LIFO — 1 балл; описывает принципы работы очереди и стека, указывает соответствующие алгоритмы — 1 балл.</div>
+</div></section>
+
+<!-- ============ 28. УРОВЕНЬ B: ЗАДАНИЕ 4 ============ -->
+<section class="page" data-title="Уровень B · Задание 4" data-ico="🅱️" data-sec="p"><div class="sheet">
+  <h2 class="ph"><span class="ico">B</span>Рабочий лист · Уровень B</h2>
+  <div class="task-h"><span class="tag">Задание 4</span><b>Заполните сравнительную таблицу, используя теоретический материал.</b><span class="pill a pts">4 балла</span></div>
+  <div class="rowcards" id="cmpCards"></div>
+  <button class="btn t" id="cmpShow">Показать ответы</button><button class="btn ghost" id="cmpHide">Скрыть ответы</button>
+  <div class="desc"><b>Дескрипторы:</b> указывает полные названия, виды поиска, принципы обхода и структуры данных алгоритмов — 1 балл; указывает особенности нахождения кратчайшего пути алгоритмами BFS и DFS — 1 балл; указывает временную сложность, дополнительную память и особенности её использования — 1 балл; приводит примеры практического применения алгоритмов BFS и DFS — 1 балл.</div>
+</div></section>
+
+<!-- ============ 29. ЛИСТ ОЦЕНИВАНИЯ ============ -->
+<section class="page" data-title="Лист оценивания" data-ico="📋" data-sec="p"><div class="sheet">
+  <h2 class="ph"><span class="ico">📋</span>Лист оценивания</h2>
+  <p class="muted" style="margin-top:0">Тема: Обход графа (BFS и DFS). Проверь свою работу по шаблону ответов и поставь себе баллы.</p>
+  <div class="tblwrap"><table class="tb" id="selfTbl"><tr><th>№</th><th>Дескриптор</th><th>Балл</th><th>Мой балл</th></tr></table></div>
+  <div class="score" id="selfScore">Итого: 0 из 10</div>
+</div></section>
+
+<!-- ============ 30. ТЕСТ ============ -->
+<section class="page" data-title="Тест" data-ico="✅" data-sec="p"><div class="sheet">
+  <h2 class="ph"><span class="ico">✅</span>Тест: обход графа</h2>
+  <p class="muted" style="margin-top:0">10 вопросов. Выбери ответы и нажми «Завершить тест» внизу.</p>
+  <div id="test"></div>
+  <button class="btn a" id="testDone">Завершить тест</button><button class="btn ghost" id="testAgain">Пройти заново</button>
+  <div class="score" id="testScore" style="display:none;margin-top:10px"></div>
+</div></section>
+
+<!-- ============ 31. РЕФЛЕКСИЯ ============ -->
+<section class="page" data-title="Рефлексия «Ковёр знаний»" data-ico="🧶" data-sec="c"><div class="sheet">
+  <h2 class="ph"><span class="ico">🧶</span>Рефлексия «Ковёр знаний»</h2>
+  <p class="lead">Ковёр ткут всей семьёй, и каждый узор важен. Оцени свои результаты и вплети свой орнамент в общий ковёр.</p>
+  <div class="grid g3" id="ornBtns"></div>
+  <h3 style="margin-top:16px">Наш ковёр</h3>
+  <div class="carpet" id="carpet"></div>
+  <button class="btn ghost" id="carpetClear" style="margin-top:8px">Очистить ковёр на этом устройстве</button>
+  <div class="card i" style="margin-top:12px"><b>Продолжи фразу (устно или в тетради):</b>
+    <ul class="nice"><li>Сегодня я понял(а), чем BFS отличается от DFS…</li><li>Мне было трудно…</li><li>Я помог(ла) / мне помог(ла)…</li><li>Я выберу BFS, когда…</li></ul></div>
+</div></section>
+
+<!-- ============ 32. ДОМАШНЕЕ ЗАДАНИЕ ============ -->
+<section class="page" data-title="Домашнее задание" data-ico="🏠" data-sec="c"><div class="sheet">
+  <h2 class="ph"><span class="ico">🏠</span>Домашнее задание</h2>
+  <div class="grid g2">
+    <div class="card t"><span class="pill t">Уровень A</span><h3>Граф моих связей</h3>
+      <ol class="steps t"><li>Нарисуй неориентированный граф из 6–8 вершин (например, остановки по пути в школу или друзья в классе).</li><li>Запиши его список смежности в виде словаря Python.</li><li>Выпиши вручную порядок обхода BFS и DFS от одной вершины и покажи содержимое очереди и стека на каждом шаге.</li></ol></div>
+    <div class="card c"><span class="pill c">Уровень B</span><h3>Программа на Python</h3>
+      <ol class="steps c"><li>Введи свой граф в программу и запусти функции <code class="inl">bfs</code> и <code class="inl">dfs</code> из книги. Совпали ли ответы с ручными?</li><li>Напиши функцию <code class="inl">distances(graph, start)</code>, которая с помощью BFS возвращает словарь «вершина → число рёбер до неё».</li><li>Ответь письменно: какой алгоритм ты выберешь для поиска выхода из лабиринта с наименьшим числом шагов и почему?</li></ol></div>
+  </div>
+  <div class="ans" id="hwHint"><b>Подсказка к уровню B, п. 2:</b><div class="code" style="margin-top:6px"><div class="bar"><i></i><i></i><i></i><span>hint.py</span></div><pre class="py">def distances(graph, start):
+    dist = {start: 0}
+    queue = deque([start])
+    while queue:
+        v = queue.popleft()
+        for u in graph[v]:
+            if u not in dist:
+                dist[u] = dist[v] + 1
+                queue.append(u)
+    return dist
+# для графа из книги: {'A': 0, 'B': 1, 'C': 1, 'D': 2, 'E': 2, 'F': 2, 'G': 3}</pre></div></div>
+  <button class="btn ghost" onclick="document.getElementById('hwHint').classList.toggle('show')">Подсказка</button>
+</div></section>
+
+<!-- ============ 33. ФИНАЛ ============ -->
+<section class="page divider" data-title="Молодец!" data-ico="🏁" data-sec="c"><div class="sheet">
+  <svg class="bgsvg" viewBox="0 0 300 300" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="6"><circle cx="150" cy="150" r="40"/><circle cx="150" cy="150" r="80"/><circle cx="150" cy="150" r="120"/></g><circle cx="150" cy="150" r="16" fill="#fff"/></svg>
+  <span class="kicker">Урок 6 пройден</span>
+  <h1>Молодец! 🎉</h1>
+  <p>Ты узнал(а), как работают BFS и DFS, чем очередь отличается от стека и как выбрать алгоритм для задачи. Следующий урок — «Обход графа 2».</p>
+  <p><button class="startbtn" data-go="1">⟲ К обложке</button></p>
+  <div class="author" data-author style="color:var(--ink)"></div>
+</div></section>
+
+</main>
+<nav class="bottombar">
+  <button class="navbtn" id="prev" aria-label="Предыдущая страница">◀ <span>Назад</span></button>
+  <div class="prog"><div class="bar"><i id="progBar"></i></div><span id="counter">1 / 1</span></div>
+  <button class="navbtn" id="next" aria-label="Следующая страница"><span>Вперёд</span> ▶</button>
+</nav>
+<div id="toc" hidden><div class="panel" role="dialog" aria-label="Содержание">
+  <div class="ph2"><h2>Содержание</h2><button class="closeb" id="tocClose" aria-label="Закрыть">✕</button></div>
+  <div class="thumbs" id="thumbs"></div>
+</div></div>
+</div>
+<script>
+(function(){
+"use strict";
+function $(s,r){return (r||document).querySelector(s)}
+function $$(s,r){return Array.prototype.slice.call((r||document).querySelectorAll(s))}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+var store={get:function(k,d){try{var v=localStorage.getItem("obhod11_"+k);return v?JSON.parse(v):d}catch(e){return d}},set:function(k,v){try{localStorage.setItem("obhod11_"+k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- ГРАФЫ ---------- */
+var GR={
+ G:{w:640,h:400,n:{A:[320,55],B:[180,165],C:[460,165],D:[85,295],E:[265,295],F:[460,295],G:[585,355]},
+    adj:{A:["B","C"],B:["A","D","E"],C:["A","F"],D:["B"],E:["B","F"],F:["C","E","G"],G:["F"]}},
+ T:{w:640,h:400,n:{1:[320,50],2:[180,150],3:[470,150],4:[90,260],5:[270,260],6:[470,260],7:[90,360],8:[570,360]},
+    adj:{1:["2","3"],2:["1","4","5"],3:["1","6"],4:["2","7"],5:["2","6"],6:["3","5","8"],7:["4"],8:["6"]}},
+ W:{w:640,h:340,n:{A:[320,50],B:[180,160],C:[460,160],D:[90,285],E:[250,285],F:[390,285],G:[550,285]},
+    adj:{A:["B","C"],B:["A","D","E"],C:["A","F","G"],D:["B"],E:["B"],F:["C"],G:["C"]}}
+};
+function ek(a,b){return a<b?a+"|"+b:b+"|"+a}
+function edges(g){var out=[],seen={};Object.keys(g.adj).forEach(function(v){g.adj[v].forEach(function(u){var k=ek(v,u);if(!seen[k]){seen[k]=1;out.push([v,u])}})});return out}
+function drawGraph(key,o){
+  o=o||{};var g=GR[key],s='<svg class="fig" viewBox="0 0 '+g.w+' '+g.h+'" role="img" aria-label="Граф">';
+  s+='<defs><marker id="ah'+key+(o.id||"")+'" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="'+(o.arrowColor||"#ea580c")+'"/></marker></defs>';
+  if(o.rings){o.rings.forEach(function(r){s+='<circle cx="'+g.n[o.ringC][0]+'" cy="'+g.n[o.ringC][1]+'" r="'+r+'" fill="none" stroke="#5eead4" stroke-width="2" stroke-dasharray="8 8"/>'})}
+  edges(g).forEach(function(e){var a=g.n[e[0]],b=g.n[e[1]],k=ek(e[0],e[1]),hc=o.edgeHl&&o.edgeHl[k];
+    s+='<line x1="'+a[0]+'" y1="'+a[1]+'" x2="'+b[0]+'" y2="'+b[1]+'" stroke="'+(hc||"#94a3b8")+'" stroke-width="'+(hc?9:5)+'" stroke-linecap="round"/>'});
+  (o.arrows||[]).forEach(function(e){var a=g.n[e[0]],b=g.n[e[1]],dx=b[0]-a[0],dy=b[1]-a[1],L=Math.sqrt(dx*dx+dy*dy),r=34;
+    s+='<line x1="'+(a[0]+dx/L*r)+'" y1="'+(a[1]+dy/L*r)+'" x2="'+(b[0]-dx/L*(r+4))+'" y2="'+(b[1]-dy/L*(r+4))+'" stroke="'+(o.arrowColor||"#ea580c")+'" stroke-width="6" marker-end="url(#ah'+key+(o.id||"")+')"/>'});
+  Object.keys(g.n).forEach(function(v){var p=g.n[v],f=(o.fill&&o.fill[v])||o.def||"#4338ca",st=(o.stroke&&o.stroke[v])||"#fff";
+    s+='<g class="gn" data-v="'+v+'" style="cursor:'+(o.click?"pointer":"default")+'"><circle cx="'+p[0]+'" cy="'+p[1]+'" r="28" fill="'+f+'" stroke="'+st+'" stroke-width="5"/>';
+    s+='<text x="'+p[0]+'" y="'+(p[1]+9)+'" text-anchor="middle" font-size="26" font-weight="800" fill="'+((o.txt&&o.txt[v])||"#fff")+'">'+v+'</text>';
+    if(o.badge&&o.badge[v]!=null){s+='<circle cx="'+(p[0]+26)+'" cy="'+(p[1]-24)+'" r="15" fill="'+(o.badgeColor||"#f59e0b")+'" stroke="#fff" stroke-width="3"/><text x="'+(p[0]+26)+'" y="'+(p[1]-18)+'" text-anchor="middle" font-size="16" font-weight="800" fill="#1e1b4b">'+o.badge[v]+'</text>'}
+    s+='</g>'});
+  return s+'</svg>';
+}
+function bfsOrder(key,s){var g=GR[key],vis={},q=[s],o=[];vis[s]=1;while(q.length){var v=q.shift();o.push(v);g.adj[v].forEach(function(u){if(!vis[u]){vis[u]=1;q.push(u)}})}return o}
+function dfsOrder(key,s){var g=GR[key],vis={},o=[];(function r(v){vis[v]=1;o.push(v);g.adj[v].forEach(function(u){if(!vis[u])r(u)})})(s);return o}
+var lvlCol=["#312e81","#0f766e","#14b8a6","#5eead4"];
+var showModes={
+ plain:function(){return drawGraph("G",{})},
+ levels:function(){var f={},b={},L={A:0,B:1,C:1,D:2,E:2,F:2,G:3};Object.keys(L).forEach(function(v){f[v]=lvlCol[L[v]];b[v]=L[v]});return drawGraph("G",{fill:f,badge:b,badgeColor:"#ccfbf1",rings:[120,240,330],ringC:"A",txt:{G:"#134e4a"}})},
+ dfs:function(){var o=dfsOrder("G","A"),b={};o.forEach(function(v,i){b[v]=i+1});return drawGraph("G",{def:"#ea580c",badge:b,arrows:[["A","B"],["B","D"],["B","E"],["E","F"],["F","C"],["F","G"]]})},
+ path:function(){var h={};h[ek("A","C")]="#0d9488";h[ek("C","F")]="#0d9488";h[ek("F","G")]="#0d9488";return drawGraph("G",{edgeHl:h,fill:{A:"#0d9488",C:"#0d9488",F:"#0d9488",G:"#0d9488"},def:"#94a3b8"})},
+ start5:function(){return drawGraph("T",{fill:{5:"#f59e0b"},txt:{5:"#1e1b4b"},badge:{5:"★"}})},
+ w1:function(){var b={};bfsOrder("W","A").forEach(function(v,i){b[v]=i+1});return drawGraph("W",{def:"#0d9488",badge:b})},
+ w2:function(){var b={};dfsOrder("W","A").forEach(function(v,i){b[v]=i+1});return drawGraph("W",{def:"#ea580c",badge:b})}
+};
+$$("[data-graph]").forEach(function(el){var m=showModes[el.getAttribute("data-show")];if(m)el.innerHTML=m()});
+
+/* ---------- Подсветка Python ---------- */
+var KW="def|return|if|else|elif|for|while|in|not|is|None|True|False|import|from|continue|break|and|or|class|lambda|pass";
+var BI="print|set|list|len|range|reversed|dict|deque|append|popleft|pop|add";
+var RX=new RegExp("(#[^\\n]*)|('(?:[^'\\\\\\n]|\\\\.)*'|\"(?:[^\"\\\\\\n]|\\\\.)*\")|\\b(\\d+)\\b|\\b("+KW+")\\b|\\b("+BI+")\\b","g");
+$$("pre.py").forEach(function(pre){var t=pre.textContent,out="",last=0,m;RX.lastIndex=0;
+  while((m=RX.exec(t))){out+=esc(t.slice(last,m.index));var c=m[1]?"c":m[2]?"s":m[3]?"n":m[4]?"k":"b";out+='<span class="tk-'+c+'">'+esc(m[0])+'</span>';last=RX.lastIndex}
+  out+=esc(t.slice(last));pre.innerHTML=out});
+$$("[data-copy]").forEach(function(b){b.addEventListener("click",function(){var t=b.closest(".code").querySelector("pre").textContent;
+  function done(){b.textContent="Скопировано ✓";setTimeout(function(){b.textContent="Копировать"},1500)}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(done,function(){fallback()})}else fallback();
+  function fallback(){var ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand("copy");done()}catch(e){}ta.remove()}})});
+
+/* ---------- Автор ---------- */
+(function(){var A=window.AUTHOR||{},name=String(A.name||"").trim();if(!name)return;
+  var ig=String(A.instagram||"").trim(),wa=String(A.whatsapp||"").replace(/\D/g,"");
+  if(ig&&!/^https?:/i.test(ig))ig="https://instagram.com/"+ig.replace(/^@/,"");
+  if(wa.length===11&&wa.charAt(0)==="8")wa="7"+wa.slice(1);
+  var nick=ig?("@"+ig.replace(/^https?:\/\/(www\.)?instagram\.com\//i,"").replace(/[\/?].*$/,"")):"Instagram";
+  var ph=wa.length===11&&wa.charAt(0)==="7"?("+"+wa[0]+" "+wa.slice(1,4)+" "+wa.slice(4,7)+" "+wa.slice(7,9)+" "+wa.slice(9,11)):("+"+wa);
+  var ini=name.split(/\s+/).slice(0,2).map(function(w){return w.charAt(0)}).join("");
+  var h='<div class="head"><div class="av">'+esc(ini)+'</div><div class="nm"><small>Автор книги</small><b>'+esc(name)+'</b></div></div>';
+  var items="";
+  if(ig)items+='<div class="ci"><a class="btn-c ig" href="'+esc(ig)+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12" r="4.3" fill="none" stroke="#fff" stroke-width="2"/><circle cx="17.4" cy="6.6" r="1.3" fill="#fff"/></svg><span>Instagram '+esc(nick)+'</span></a>'+(A.instagramQR?'<a class="aqr" href="'+esc(ig)+'" target="_blank" rel="noopener" title="Открыть Instagram">'+A.instagramQR+'</a><span class="ql">QR: Instagram</span>':'')+'</div>';
+  if(wa)items+='<div class="ci"><a class="btn-c wa" href="https://wa.me/'+wa+'" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.4-3c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.9.9-1 2.1-.2 3.6a10 10 0 0 0 4.4 4.2c1.6.7 2.3.7 3.1.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2z"/></svg><span>Написать в WhatsApp '+esc(ph)+'</span></a>'+(A.whatsappQR?'<a class="aqr" href="https://wa.me/'+wa+'" target="_blank" rel="noopener" title="Написать в WhatsApp">'+A.whatsappQR+'</a><span class="ql">QR: WhatsApp</span>':'')+'</div>';
+  if(items)h+='<div class="ct">Связаться с автором</div><div class="grid">'+items+'</div>';
+  $$("[data-author]").forEach(function(el){el.innerHTML=h;el.classList.add("show")});
+  document.title=document.title+" · "+name;})();
+
+/* ---------- Визуализатор ---------- */
+var V={alg:"bfs",start:"A",steps:[],i:0,timer:null};
+function buildSteps(){var g=GR.G,s=V.start,st=[],order=[],tree=[],ds=[s],vis={},disc={},par={};disc[s]=1;
+  function snap(cur,msg){st.push({cur:cur,order:order.slice(),ds:ds.slice(),vis:Object.assign({},vis),disc:Object.assign({},disc),tree:tree.slice(),msg:msg})}
+  if(V.alg==="bfs"){snap(null,"Кладём стартовую вершину "+s+" в очередь и отмечаем её.");
+    while(ds.length){var v=ds.shift();vis[v]=1;order.push(v);var add=[];
+      g.adj[v].forEach(function(u){if(!disc[u]){disc[u]=1;ds.push(u);tree.push(ek(v,u));add.push(u)}});
+      snap(v,"Берём "+v+" из НАЧАЛА очереди и посещаем. "+(add.length?"Непосещённых соседей "+add.join(", ")+" кладём в КОНЕЦ очереди.":"Новых соседей нет."))}
+  }else{snap(null,"Кладём стартовую вершину "+s+" в стек.");
+    while(ds.length){var w=ds.pop();if(vis[w]){snap(w,"Снимаем "+w+" с вершины стека — она уже посещена, пропускаем.");continue}
+      vis[w]=1;order.push(w);if(par[w])tree.push(ek(par[w],w));var pu=[];
+      g.adj[w].slice().reverse().forEach(function(u){if(!vis[u]){ds.push(u);par[u]=w;pu.push(u)}});
+      snap(w,"Снимаем "+w+" с ВЕРШИНЫ стека и посещаем. "+(pu.length?"Кладём в стек соседей "+pu.join(", ")+" (в обратном порядке, чтобы первым вышел "+pu[pu.length-1]+").":"Непосещённых соседей нет — возврат."))}
+  }
+  st[st.length-1].msg+=" Обход завершён! Порядок: "+order.join(" → ");
+  V.steps=st;V.i=0}
+function renderViz(){var S=V.steps[V.i],vc=V.alg==="bfs"?"#0d9488":"#ea580c",f={},hl={},stroke={};
+  Object.keys(GR.G.n).forEach(function(v){f[v]=S.vis[v]?vc:(S.ds.indexOf(v)>=0?"#fbbf24":"#cbd5e1")});
+  if(S.cur)f[S.cur]="#4338ca";stroke[V.start]="#1e1b4b";
+  S.tree.forEach(function(k){hl[k]=vc});
+  var b={};S.order.forEach(function(v,i){b[v]=i+1});
+  $("#vGraph").innerHTML=drawGraph("G",{fill:f,edgeHl:hl,badge:b,stroke:stroke,click:true,id:"v",txt:{}});
+  $$("#vGraph .gn").forEach(function(n){n.addEventListener("click",function(){setStart(n.getAttribute("data-v"))})});
+  $("#vMsg").textContent="Шаг "+V.i+" из "+(V.steps.length-1)+". "+S.msg;
+  var d=$("#vDs");d.className="ds"+(V.alg==="dfs"?" stack":"");
+  d.innerHTML=S.ds.length?S.ds.map(function(v){return '<span style="background:'+(V.alg==="bfs"?"#0d9488":"#ea580c")+'">'+v+'</span>'}).join(""):"<em>пусто</em>";
+  $("#vDsT").textContent=V.alg==="bfs"?"Очередь (FIFO): начало слева → конец справа":"Стек (LIFO): верх стека — сверху";
+  var o=$("#vOrder");o.className="seq "+(V.alg==="bfs"?"t":"c");o.innerHTML=S.order.length?S.order.map(function(v){return "<span>"+v+"</span>"}).join(""):"<em>пока никого</em>";
+  $("#lgV").style.background=vc;
+  $("#vBack").disabled=V.i===0;$("#vStep").disabled=V.i>=V.steps.length-1;
+  $("#vCount").textContent="Посещено вершин: "+S.order.length+" из 7";}
+function stopAuto(){if(V.timer){clearInterval(V.timer);V.timer=null;$("#vAuto").textContent="Авто"}}
+function setStart(v){stopAuto();V.start=v;$("#vStart").value=v;buildSteps();renderViz()}
+$("#vStart").innerHTML=Object.keys(GR.G.n).map(function(v){return "<option>"+v+"</option>"}).join("");
+$$("[data-alg]").forEach(function(b){b.addEventListener("click",function(){stopAuto();V.alg=b.getAttribute("data-alg");
+  $$("[data-alg]").forEach(function(x){x.classList.remove("on","t","c")});b.classList.add("on",V.alg==="bfs"?"t":"c");buildSteps();renderViz()})});
+$("#vStart").addEventListener("change",function(){setStart(this.value)});
+$("#vStep").addEventListener("click",function(){if(V.i<V.steps.length-1){V.i++;renderViz()}});
+$("#vBack").addEventListener("click",function(){stopAuto();if(V.i>0){V.i--;renderViz()}});
+$("#vReset").addEventListener("click",function(){stopAuto();V.i=0;renderViz()});
+$("#vAuto").addEventListener("click",function(){if(V.timer){stopAuto();return}if(V.i>=V.steps.length-1)V.i=0;renderViz();this.textContent="Пауза";
+  V.timer=setInterval(function(){if(V.i<V.steps.length-1){V.i++;renderViz()}else stopAuto()},1200)});
+buildSteps();renderViz();
+
+/* ---------- Вопросы с выбором ---------- */
+function mcq(container,list,instant,prefix){
+  container.innerHTML=list.map(function(q,qi){return '<div class="q" data-qi="'+qi+'"><div class="qt"><span class="qn">'+(qi+1)+'</span>'+q.q+'</div><div class="opts">'+
+    q.o.map(function(o,oi){return '<button class="opt" data-oi="'+oi+'"><span class="mk">'+"АБВГ".charAt(oi)+'</span><span>'+o+'</span></button>'}).join("")+'</div><div class="fb"></div></div>'}).join("");
+  $$(".q",container).forEach(function(qd){var q=list[+qd.getAttribute("data-qi")];
+    $$(".opt",qd).forEach(function(b){b.addEventListener("click",function(){if(qd.classList.contains("done"))return;
+      var oi=+b.getAttribute("data-oi");
+      if(instant){qd.classList.add("done");markQ(qd,q,oi)}else{$$(".opt",qd).forEach(function(x){x.classList.remove("sel")});b.classList.add("sel");qd.setAttribute("data-ans",oi)}})})});
+}
+function markQ(qd,q,oi){$$(".opt",qd).forEach(function(x,i){x.setAttribute("disabled","");if(i===q.a)x.classList.add("right");else if(i===oi)x.classList.add("wrong")});
+  var fb=$(".fb",qd);fb.className="fb show "+(oi===q.a?"ok":"bad");fb.innerHTML=(oi===q.a?"Верно! ":"Неверно. ")+(q.e||"");return oi===q.a}
+var QUICK=[
+ {q:"Какая структура данных используется в алгоритме BFS?",o:["Стек","Очередь","Словарь","Матрица"],a:1,e:"BFS берёт вершины из начала очереди (FIFO)."},
+ {q:"Что означает LIFO?",o:["Первым пришёл — первым вышел","Последним пришёл — первым вышел","Последним пришёл — последним вышел","Самый лёгкий — первым"],a:1,e:"Last In, First Out — принцип стека."},
+ {q:"Какой алгоритм гарантирует кратчайший путь в невзвешенном графе?",o:["BFS","DFS","Оба","Ни один"],a:0,e:"BFS обходит граф по уровням, поэтому до каждой вершины доходит за минимальное число рёбер."},
+ {q:"Зачем алгоритму обхода множество visited?",o:["Чтобы вывести вершины по алфавиту","Чтобы не посещать вершины повторно и не зациклиться","Чтобы хранить веса рёбер","Чтобы ускорить print()"],a:1,e:"Без отметок в графе с циклом обход бесконечен."},
+ {q:"Временная сложность BFS и DFS при списке смежности:",o:["O(V · E)","O(log V)","O(V + E)","O(E²)"],a:2,e:"Каждая вершина и каждое ребро обрабатываются ограниченное число раз."}];
+mcq($("#quick"),QUICK,true);
+var TEST=[
+ {q:"Как расшифровывается BFS?",o:["Binary File System","Breadth-First Search","Best-First Search","Back-First Step"],a:1,e:"Breadth-First Search — поиск в ширину."},
+ {q:"Порядок обхода BFS из вершины A для графа из книги:",o:["A, B, D, E, F, C, G","A, B, C, D, E, F, G","A, C, F, G, B, E, D","A, B, E, F, C, D, G"],a:1,e:"Уровни: A | B, C | D, E, F | G."},
+ {q:"Порядок обхода DFS (рекурсивного) из вершины A для графа из книги:",o:["A, B, C, D, E, F, G","A, C, F, G, E, B, D","A, B, D, E, F, C, G","A, B, E, D, F, G, C"],a:2,e:"A → B → D, возврат → E → F → C, возврат → G."},
+ {q:"Какой метод deque извлекает элемент из начала очереди?",o:["pop()","append()","popleft()","remove()"],a:2,e:"popleft() — за O(1)."},
+ {q:"Что делает DFS, если у текущей вершины нет непосещённых соседей?",o:["Завершает работу","Возвращается к предыдущей вершине","Переходит к случайной вершине","Начинает обход заново"],a:1,e:"Это возврат (backtracking)."},
+ {q:"Принцип FIFO лежит в основе…",o:["стека","очереди","рекурсии","матрицы смежности"],a:1,e:"First In, First Out — очередь."},
+ {q:"Нужно найти выход из лабиринта за наименьшее число шагов. Какой алгоритм выбрать?",o:["BFS","DFS","Любой — результат одинаков","Ни один не подходит"],a:0,e:"Клетки лабиринта — невзвешенный граф, BFS даёт кратчайший путь."},
+ {q:"Нужно перебрать все варианты расстановки в головоломке с возвратами при ограниченной памяти. Что естественнее?",o:["BFS","DFS"],a:1,e:"DFS хранит только текущую ветвь и удобно реализует перебор с возвратом."},
+ {q:"Сколько памяти занимает матрица смежности графа с V вершинами?",o:["O(V)","O(E)","O(V + E)","O(V²)"],a:3,e:"Таблица V × V."},
+ {q:"В рекурсивной реализации DFS роль стека выполняет…",o:["очередь deque","множество visited","стек вызовов функций","словарь graph"],a:2,e:"Каждый рекурсивный вызов кладётся в системный стек вызовов."}];
+mcq($("#test"),TEST,false);
+$("#testDone").addEventListener("click",function(){var sc=0,un=0;$$("#test .q").forEach(function(qd){var q=TEST[+qd.getAttribute("data-qi")],a=qd.getAttribute("data-ans");
+  if(qd.classList.contains("done")){if(qd.getAttribute("data-ok")==="1")sc++;return}
+  if(a===null){un++;}qd.classList.add("done");var ok=markQ(qd,q,a===null?-1:+a);qd.setAttribute("data-ok",ok?"1":"0");if(ok)sc++});
+  var el=$("#testScore");el.style.display="block";var pc=Math.round(sc*10);
+  el.innerHTML="Результат: "+sc+" из "+TEST.length+" ("+pc+"%) "+(sc>=9?"🏆 Отлично!":sc>=7?"👍 Хорошо!":sc>=5?"🙂 Неплохо, повтори теорию.":"📚 Вернись к теории и попробуй ещё раз.")+(un?"<br><small>Без ответа: "+un+"</small>":"");
+  store.set("test",sc);el.scrollIntoView({behavior:"smooth",block:"center"})});
+$("#testAgain").addEventListener("click",function(){mcq($("#test"),TEST,false);$("#testScore").style.display="none";$("#test").closest(".page").scrollTop=0});
+
+/* ---------- Тренажёр ---------- */
+var TR={bfs:bfsOrder("T","5"),dfs:dfsOrder("T","5"),len:["5"]};
+function norm(s){return (s.match(/\d+/g)||[])}
+$$("[data-trc]").forEach(function(b){b.addEventListener("click",function(){var k=b.getAttribute("data-trc"),inp=$('[data-tr="'+k+'"]'),fb=$('[data-trf="'+k+'"]'),v=norm(inp.value),ans=TR[k];
+  var ok=v.join(" ")===ans.join(" ");inp.classList.toggle("ok",ok);inp.classList.toggle("bad",!ok);fb.className="fb show "+(ok?"ok":"bad");
+  if(ok)fb.textContent="Верно! 🎉";else{var i=0;while(i<v.length&&v[i]===ans[i])i++;
+    fb.textContent=v.length===0?"Введи ответ.":(k==="len"?"Неверно. Подсказка: используй BFS от вершины 7.":"Пока неверно: первые "+i+" верн"+(i===1?"а":"ы")+", ошибка на позиции "+(i+1)+". Помни: "+(k==="bfs"?"берём из НАЧАЛА очереди.":"идём к первому непосещённому соседу, в тупике — назад."))}})});
+$$("[data-tra]").forEach(function(b){b.addEventListener("click",function(){var k=b.getAttribute("data-tra"),fb=$('[data-trf="'+k+'"]');fb.className="fb show info";
+  fb.textContent=k==="len"?"Ответ: 5 рёбер — путь 7 → 4 → 2 → 5 → 6 → 8.":"Ответ: "+TR[k].join(", ")+(k==="bfs"?" (уровни: 5 | 2, 6 | 1, 4, 3, 8 | 7)":" (5 → 2 → 1 → 3 → 6 → 8, возврат… → 4 → 7)")})});
+var SCEN=[["Навигатор метро ищет маршрут с наименьшим числом пересадок.",0],["Соцсеть ищет всех «друзей друзей» пользователя.",0],["Нужно найти в графе зависимостей циклическую ссылку.",1],["Программа решает судоку перебором вариантов с возвратом.",1],["Робот-пылесос ищет ближайшую к нему зарядную станцию на клетчатой карте.",0],["Нужно просто проверить, есть ли хоть какой-то выход из огромного лабиринта, расходуя мало памяти.",1],["Поисковый робот сайта обходит страницы по уровням: сначала все ссылки с главной, потом следующие.",0]];
+$("#scen").innerHTML=SCEN.map(function(s,i){return '<div class="q" data-si="'+i+'"><div class="qt"><span class="qn">'+(i+1)+'</span>'+s[0]+'</div><div class="seg"><button data-sv="0">BFS</button><button data-sv="1">DFS</button></div><div class="fb"></div></div>'}).join("");
+var scenDone=0,scenOk=0;
+$$("#scen .q").forEach(function(qd){var s=SCEN[+qd.getAttribute("data-si")];$$("button",qd).forEach(function(b){b.addEventListener("click",function(){if(qd.classList.contains("done"))return;qd.classList.add("done");
+  var v=+b.getAttribute("data-sv"),ok=v===s[1];b.classList.add("on",v?"c":"t");scenDone++;if(ok)scenOk++;var fb=$(".fb",qd);fb.className="fb show "+(ok?"ok":"bad");
+  fb.textContent=(ok?"Верно! ":"Лучше "+(s[1]?"DFS":"BFS")+". ")+(s[1]?"DFS: перебор/поиск циклов/мало памяти.":"BFS: кратчайший путь / обход по уровням.");
+  if(scenDone===SCEN.length){var sc=$("#scenScore");sc.style.display="block";sc.textContent="Результат: "+scenOk+" из "+SCEN.length}})})});
+var QANS=["D","E","F"],qMine=[];
+$("#qPick").innerHTML="ABCDEFG".split("").map(function(v){return '<button class="btn ghost" data-qp="'+v+'" style="min-width:48px">'+v+'</button>'}).join("");
+function qRender(){$("#qMine").innerHTML=qMine.length?qMine.map(function(v){return "<span style=\"background:#0d9488;color:#fff\">"+v+"</span>"}).join(""):"<em>пусто</em>"}
+$$("[data-qp]").forEach(function(b){b.addEventListener("click",function(){if(qMine.length<7){qMine.push(b.getAttribute("data-qp"));qRender()}})});
+$("#qClear").addEventListener("click",function(){qMine=[];qRender();$("#qFb").className="fb"});
+$("#qCheck").addEventListener("click",function(){var ok=qMine.join()===QANS.join(),fb=$("#qFb");fb.className="fb show "+(ok?"ok":"bad");
+  fb.textContent=ok?"Верно! После шага 3 в очереди D, E, F.":"Неверно. Подсказка: открой трассировку BFS — строку «шаг 3»."});qRender();
+
+/* ---------- Задание 1: пропуски ---------- */
+var GAP=["Обход графа — это последовательное ",0," вершин графа по определённому алгоритму. Обход начинается с выбранной ",1," вершины. Чтобы избежать повторного посещения вершин, алгоритм отмечает их как ",2,". Существуют два основных алгоритма обхода графа: ",3," и ",4,". BFS (Breadth-First Search) — поиск в ",5,". Алгоритм сначала посещает ближайшие вершины, а затем переходит к следующему ",6,". DFS (Depth-First Search) — поиск в ",7,". Алгоритм исследует одну ",8," до конца, а затем возвращается для продолжения обхода. Алгоритм ",9," гарантирует нахождение кратчайшего пути в невзвешенном графе, а алгоритм ",10," такой гарантии не даёт."];
+var GANS=["посещение","начальной","посещённые","BFS","DFS","ширину","уровню","глубину","ветвь","BFS","DFS"];
+var WORDS=["глубину","посещение","DFS","начальной","ветвь","ширину","BFS","посещённые","уровню"];
+$("#gapText").innerHTML=GAP.map(function(x){return typeof x==="number"?'<span class="gap"><select class="sel" data-g="'+x+'" aria-label="Пропуск '+(x+1)+'"><option value="">'+(x+1)+') …</option>'+WORDS.map(function(w){return "<option>"+w+"</option>"}).join("")+'</select></span>':esc(x)}).join("");
+function gapOk(i,val){if(i===3||i===4){var o=$('[data-g="'+(i===3?4:3)+'"]').value;return (val==="BFS"||val==="DFS")&&val!==o}return val===GANS[i]}
+$("#gapCheck").addEventListener("click",function(){var n=0,emp=0;$$("[data-g]").forEach(function(s){var i=+s.getAttribute("data-g"),ok=gapOk(i,s.value);if(!s.value)emp++;s.classList.toggle("ok",ok);s.classList.toggle("bad",!ok);if(ok)n++});
+  var fb=$("#gapFb");fb.className="fb show "+(n===11?"ok":"bad");fb.textContent="Верно "+n+" из 11."+(n===11?" Отлично! 🎉":emp?" Заполни все пропуски.":" Исправь красные пропуски.")});
+$("#gapShow").addEventListener("click",function(){$$("[data-g]").forEach(function(s){s.value=GANS[+s.getAttribute("data-g")];s.classList.add("ok");s.classList.remove("bad")});var fb=$("#gapFb");fb.className="fb show info";fb.textContent="Показаны правильные ответы."});
+$("#gapReset").addEventListener("click",function(){$$("[data-g]").forEach(function(s){s.value="";s.classList.remove("ok","bad")});$("#gapFb").className="fb"});
+
+/* ---------- Задания 2–3 ---------- */
+$$("[data-wscheck]").forEach(function(b){b.addEventListener("click",function(){var sh=b.closest(".sheet"),n=0,t=0;
+  $$("[data-ws]",sh).forEach(function(s){t++;var ok=s.value===s.getAttribute("data-ws");s.classList.toggle("ok",ok);s.classList.toggle("bad",!ok);if(ok)n++});
+  var fb=$("[data-wsfb]",sh);fb.className="fb show "+(n===t?"ok":"bad");fb.textContent="Верно выбрано: "+n+" из "+t+". Текстовые поля сверь с ответами (кнопка «Показать ответы»)."})});
+$$("[data-show-ans]").forEach(function(b){b.addEventListener("click",function(){var a=$(".ans",b.closest(".sheet"));a.classList.toggle("show");b.textContent=a.classList.contains("show")?"Скрыть ответы":"Показать ответы"})});
+
+/* ---------- Задание 4 ---------- */
+var CMP=[["Полное название","Breadth-First Search","Depth-First Search"],["Вид поиска","Поиск в ширину","Поиск в глубину"],
+ ["Принцип обхода","По уровням: сначала все ближайшие (соседние) вершины, затем вершины следующего уровня","По одной ветви до конца, затем возврат к последней развилке (backtracking)"],
+ ["Структура данных","Очередь (FIFO), в Python — collections.deque","Стек (LIFO) или рекурсия (стек вызовов)"],
+ ["Гарантия нахождения кратчайшего пути в невзвешенном графе","Да, гарантирует (минимальное число рёбер)","Нет, не гарантирует — найденный путь может быть длиннее"],
+ ["Временная сложность","O(V + E)","O(V + E)"],["Дополнительная память","O(V)","O(V)"],
+ ["Особенности использования памяти","Хранит весь текущий уровень («фронт»); в широких графах очередь может быть очень большой","Хранит только текущий путь; в глубоких графах при рекурсии возможно переполнение стека вызовов"],
+ ["Практическое применение","Навигаторы (кратчайший маршрут), «друзья друзей» в соцсетях, волновой алгоритм, веб-краулеры по уровням","Лабиринты и головоломки, поиск циклов, компоненты связности, топологическая сортировка"]];
+$("#cmpCards").innerHTML=CMP.map(function(r){return '<div class="rowcard"><b>'+r[0]+'</b><div class="two"><div><label class="t">BFS</label><textarea class="ta"></textarea><div class="ans">'+r[1]+'</div></div><div><label class="c">DFS</label><textarea class="ta"></textarea><div class="ans" style="border-color:var(--coral);background:#fff7ed">'+r[2]+'</div></div></div></div>'}).join("");
+$("#cmpShow").addEventListener("click",function(){$$("#cmpCards .ans").forEach(function(a){a.classList.add("show")})});
+$("#cmpHide").addEventListener("click",function(){$$("#cmpCards .ans").forEach(function(a){a.classList.remove("show")})});
+
+/* ---------- Лист оценивания ---------- */
+var SELF=[[1,"Правильно заполняет пропуски в теоретическом тексте",2],[2,"Определяет названия алгоритмов и виды поиска по рисункам",1],[2,"Описывает принципы обхода графа алгоритмами BFS и DFS",1],
+ [3,"Определяет структуры данных и расшифровывает FIFO и LIFO",1],[3,"Описывает принципы работы очереди и стека, указывает соответствующие алгоритмы",1],
+ [4,"Указывает полные названия, виды поиска, принципы обхода и структуры данных алгоритмов",1],[4,"Указывает особенности нахождения кратчайшего пути алгоритмами BFS и DFS",1],
+ [4,"Указывает временную сложность, дополнительную память и особенности её использования",1],[4,"Приводит примеры практического применения алгоритмов BFS и DFS",1]];
+var selfV=store.get("self",[]);
+$("#selfTbl").insertAdjacentHTML("beforeend",SELF.map(function(r,i){var opts="";for(var k=0;k<=r[2];k++)opts+='<option'+(+selfV[i]===k?" selected":"")+'>'+k+'</option>';
+  return "<tr><td>"+r[0]+"</td><td>"+r[1]+"</td><td><b>"+r[2]+'</b></td><td><select class="sel" data-self="'+i+'" aria-label="Мой балл">'+opts+"</select></td></tr>"}).join(""));
+function selfSum(){var s=0;$$("[data-self]").forEach(function(x,i){s+=+x.value;selfV[i]=+x.value});store.set("self",selfV);
+  $("#selfScore").textContent="Итого: "+s+" из 10 "+(s>=9?"🏆":s>=7?"👍":s>=5?"🙂":"📚")}
+$$("[data-self]").forEach(function(x){x.addEventListener("change",selfSum)});selfSum();
+
+/* ---------- Ковёр знаний ---------- */
+var ORN=[{k:"g",t:"Всё понял(а) и могу объяснить другому",c1:"#b91c1c",c2:"#fbbf24"},{k:"t",t:"Понял(а), но остались вопросы",c1:"#0f766e",c2:"#fef3c7"},{k:"i",t:"Нужно ещё разобраться — попрошу помощи",c1:"#3730a3",c2:"#fdba74"}];
+function ornSvg(o){return '<svg viewBox="0 0 60 60" aria-hidden="true"><rect width="60" height="60" rx="8" fill="'+o.c1+'"/><path d="M30 8 L52 30 L30 52 L8 30Z" fill="none" stroke="'+o.c2+'" stroke-width="3"/>'+
+  '<g fill="none" stroke="'+o.c2+'" stroke-width="3" stroke-linecap="round"><path d="M30 22 c-6 -10 -16 -2 -10 4 c3 3 7 0 5 -3"/><path d="M30 22 c6 -10 16 -2 10 4 c-3 3 -7 0 -5 -3"/><path d="M30 38 c-6 10 -16 2 -10 -4 c3 -3 7 0 5 3"/><path d="M30 38 c6 10 16 2 10 -4 c-3 -3 -7 0 -5 3"/></g><circle cx="30" cy="30" r="4" fill="'+o.c2+'"/></svg>'}
+$("#ornBtns").innerHTML=ORN.map(function(o,i){return '<button class="orn" data-orn="'+i+'">'+ornSvg(o)+'<span><b>'+o.t+'</b></span></button>'}).join("");
+var carpet=store.get("carpet",[]);
+function drawCarpet(){$("#carpet").innerHTML=carpet.length?carpet.map(function(i){return '<div class="tile">'+ornSvg(ORN[i])+'</div>'}).join(""):'<div class="empty">Нажми на орнамент выше, чтобы вплести свой узор</div>'}
+$$("[data-orn]").forEach(function(b){b.addEventListener("click",function(){carpet.push(+b.getAttribute("data-orn"));if(carpet.length>60)carpet.shift();store.set("carpet",carpet);drawCarpet()})});
+$("#carpetClear").addEventListener("click",function(){carpet=[];store.set("carpet",carpet);drawCarpet()});drawCarpet();
+
+/* ---------- Книга: навигация ---------- */
+var pages=$$("#stage .page"),cur=0,N=pages.length;
+pages.forEach(function(p,i){var sh=$(".sheet",p);var s=document.createElement("span");s.className="pnum";s.textContent=(i+1)+" / "+N;sh.appendChild(s)});
+$("#thumbs").innerHTML=pages.map(function(p,i){return '<button class="thumb" data-go="'+(i+1)+'"><span class="tv sec-'+(p.getAttribute("data-sec")||"c")+'">'+(p.getAttribute("data-ico")||"")+'</span><span class="tl"><small>'+(i+1)+'</small>'+esc(p.getAttribute("data-title")||"")+'</span></button>'}).join("");
+function go(i,dir){if(i<0||i>=N)return;stopAuto();stopTts();
+  pages[cur].classList.remove("active");var sh=$(".sheet",pages[i]);pages[i].classList.add("active");pages[i].scrollTop=0;
+  sh.classList.remove("in-next","in-prev");if(dir){void sh.offsetWidth;sh.classList.add(dir>0?"in-next":"in-prev")}
+  cur=i;$("#counter").textContent=(i+1)+" / "+N;$("#progBar").style.width=((i+1)/N*100)+"%";
+  $("#prev").disabled=i===0;$("#next").disabled=i===N-1;
+  $$(".thumb").forEach(function(t,k){t.classList.toggle("cur",k===i)});
+  try{history.replaceState(null,"","#p"+(i+1))}catch(e){}}
+document.addEventListener("click",function(e){var t=e.target.closest("[data-go]");if(t){var n=+t.getAttribute("data-go")-1;closeToc();go(n,n>cur?1:-1)}});
+$("#prev").addEventListener("click",function(){go(cur-1,-1)});$("#next").addEventListener("click",function(){go(cur+1,1)});
+document.addEventListener("keydown",function(e){var tg=e.target.tagName;if(/INPUT|TEXTAREA|SELECT/.test(tg))return;
+  if(e.key==="ArrowRight"||e.key==="PageDown"){go(cur+1,1);e.preventDefault()}else if(e.key==="ArrowLeft"||e.key==="PageUp"){go(cur-1,-1);e.preventDefault()}else if(e.key==="Escape")closeToc()});
+var tx=null,ty=0,tt=0;
+$("#stage").addEventListener("touchstart",function(e){if(e.touches.length!==1||e.target.closest("pre,.tblwrap,input,textarea,select,.seg")){tx=null;return}tx=e.touches[0].clientX;ty=e.touches[0].clientY;tt=Date.now()},{passive:true});
+$("#stage").addEventListener("touchend",function(e){if(tx===null)return;var dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;tx=null;
+  if(Math.abs(dx)>60&&Math.abs(dx)>1.6*Math.abs(dy)&&Date.now()-tt<900){go(cur+(dx<0?1:-1),dx<0?1:-1)}},{passive:true});
+function openToc(){$("#toc").hidden=false;var c=$(".thumb.cur");if(c&&c.scrollIntoView)c.scrollIntoView({block:"center"})}
+function closeToc(){$("#toc").hidden=true}
+$("#btnToc").addEventListener("click",openToc);$("#tocClose").addEventListener("click",closeToc);
+$("#toc").addEventListener("click",function(e){if(e.target.id==="toc")closeToc()});
+var fsEl=document.documentElement;
+if(!(fsEl.requestFullscreen||fsEl.webkitRequestFullscreen)){$("#btnFs").style.display="none"}
+$("#btnFs").addEventListener("click",function(){var d=document;if(d.fullscreenElement||d.webkitFullscreenElement){(d.exitFullscreen||d.webkitExitFullscreen).call(d)}else{(fsEl.requestFullscreen||fsEl.webkitRequestFullscreen).call(fsEl)}});
+/* TTS */
+var synth=window.speechSynthesis,speaking=false;
+if(!synth||typeof SpeechSynthesisUtterance==="undefined"){$("#btnTts").style.display="none"}
+function stopTts(){if(synth&&speaking){synth.cancel()}speaking=false;$("#btnTts").classList.remove("on")}
+$("#btnTts").addEventListener("click",function(){if(!synth)return;if(speaking){stopTts();return}
+  var sh=$(".sheet",pages[cur]).cloneNode(true);$$("pre,svg,.pnum,.ans,button,select,.code",sh).forEach(function(n){n.remove()});
+  var text=(sh.innerText||sh.textContent).replace(/\s+/g," ").replace(/BFS/g,"Би-Эф-Эс").replace(/DFS/g,"Ди-Эф-Эс").trim();
+  var parts=text.match(/[^.!?]+[.!?]*/g)||[text],vs=synth.getVoices().filter(function(v){return /^ru/i.test(v.lang)});
+  synth.cancel();speaking=true;this.classList.add("on");
+  parts.forEach(function(p,i){var u=new SpeechSynthesisUtterance(p);u.lang="ru-RU";if(vs[0])u.voice=vs[0];u.rate=1;if(i===parts.length-1)u.onend=function(){speaking=false;$("#btnTts").classList.remove("on")};synth.speak(u)})});
+var m=/#p(\d+)/.exec(location.hash),start=m?Math.min(N,Math.max(1,+m[1]))-1:0;
+pages[0].classList.add("active");go(start,0);
+window.__book={go:go,N:N,cur:function(){return cur}};
+})();
+</script>
+</body>
+</html>
